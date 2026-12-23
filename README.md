@@ -16,7 +16,7 @@ Audit and tidy a Bitwarden or Vaultwarden vault on your own machine, where nothi
 
 A password vault that has been in use for years fills up: the same account saved three times, logins for services that closed, one password shared by a bank and a forum, entries named `github.com`. The apps show one entry at a time, so it never gets cleaned up, and a bulk script is the last thing you want to run blind on the one place that holds every password you have.
 
-bwtidy reads the vault through the official `bw` client, or from a JSON export, and reports what is wrong without printing a secret. When it changes something, it does so in steps you can stop at: a plan written to a file you can read and edit, a dry run that prints every change, and an apply that asks first, saves every item it is about to touch, and refuses if an item has changed since the plan was made. Deleted entries go to the Bitwarden trash. It needs Python and nothing else.
+bwtidy reads the vault through the official `bw` client, or from a JSON export, and reports what is wrong without printing a secret. When it changes something, it does so in steps you can stop at: a plan written to a file you can read and edit, a dry run that prints every change, and an apply that asks first, saves every item it is about to touch, and refuses if an item has changed since the plan was made. Deleted entries go to the Bitwarden trash. It is written with Python's standard library alone, so there is no package to install or trust.
 
 bwtidy is an independent tool. It is not affiliated with or endorsed by Bitwarden.
 
