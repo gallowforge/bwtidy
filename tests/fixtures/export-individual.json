@@ -1,0 +1,339 @@
+{
+  "encrypted": false,
+  "folders": [
+    {
+      "id": "5c0e0000-0000-4000-8000-0000000000f1",
+      "name": "Financial"
+    },
+    {
+      "id": "5c0e0000-0000-4000-8000-0000000000f2",
+      "name": "Email"
+    }
+  ],
+  "items": [
+    {
+      "passwordHistory": [
+        {
+          "lastUsedDate": "2025-01-01T00:00:00.000Z",
+          "password": "older-tulip"
+        }
+      ],
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000001",
+      "organizationId": null,
+      "folderId": "5c0e0000-0000-4000-8000-0000000000f1",
+      "type": 1,
+      "reprompt": 0,
+      "name": "Example Bank",
+      "notes": null,
+      "favorite": false,
+      "fields": [
+        {
+          "name": "memorable word",
+          "value": "invented",
+          "type": 1,
+          "linkedId": null
+        }
+      ],
+      "login": {
+        "fido2Credentials": [],
+        "uris": [
+          {
+            "match": null,
+            "uri": "https://bank.example/login"
+          }
+        ],
+        "username": "alex@example.com",
+        "password": "tulip-anchor",
+        "totp": null
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000002",
+      "organizationId": null,
+      "folderId": "5c0e0000-0000-4000-8000-0000000000f2",
+      "type": 1,
+      "reprompt": 0,
+      "name": "Example Mail",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "login": {
+        "fido2Credentials": [],
+        "uris": [
+          {
+            "match": null,
+            "uri": "https://mail.example"
+          }
+        ],
+        "username": "alex@example.com",
+        "password": "Long-Enough-Passphrase-With-Four-Classes-1!",
+        "totp": "JBSWY3DPEHPK3PXP"
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2019-03-02T18:30:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000003",
+      "organizationId": null,
+      "folderId": null,
+      "type": 1,
+      "reprompt": 0,
+      "name": "Old forum",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "login": {
+        "fido2Credentials": [],
+        "uris": [
+          {
+            "match": null,
+            "uri": "https://forum.example.org"
+          }
+        ],
+        "username": "alex",
+        "password": "tulip-anchor",
+        "totp": null
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000004",
+      "organizationId": null,
+      "folderId": null,
+      "type": 1,
+      "reprompt": 0,
+      "name": "Example Shop",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "login": {
+        "fido2Credentials": [],
+        "uris": [
+          {
+            "match": null,
+            "uri": "https://www.shop.example"
+          }
+        ],
+        "username": "alex@example.com",
+        "password": "Shop-Passphrase-Of-Good-Length-7!",
+        "totp": null
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000005",
+      "organizationId": null,
+      "folderId": null,
+      "type": 1,
+      "reprompt": 0,
+      "name": "Example Shop (copy)",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "login": {
+        "fido2Credentials": [],
+        "uris": [
+          {
+            "match": null,
+            "uri": "https://shop.example/account"
+          }
+        ],
+        "username": "alex+shop@example.com",
+        "password": "Shop-Passphrase-Of-Good-Length-7!",
+        "totp": null
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000006",
+      "organizationId": null,
+      "folderId": null,
+      "type": 1,
+      "reprompt": 0,
+      "name": "Passkey only",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "login": {
+        "fido2Credentials": [
+          {
+            "credentialId": "invented",
+            "keyType": "public-key",
+            "keyAlgorithm": "ECDSA",
+            "keyCurve": "P-256",
+            "keyValue": "invented",
+            "rpId": "passkey.example",
+            "userHandle": "invented",
+            "userName": "alex@example.com",
+            "counter": "0",
+            "rpName": "Example",
+            "userDisplayName": "Alex",
+            "discoverable": "true",
+            "creationDate": "2026-03-14T09:00:00.000Z"
+          }
+        ],
+        "uris": [
+          {
+            "match": null,
+            "uri": "https://passkey.example"
+          }
+        ],
+        "username": "alex@example.com",
+        "password": null,
+        "totp": null
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000007",
+      "organizationId": null,
+      "folderId": null,
+      "type": 1,
+      "reprompt": 0,
+      "name": "Phone app",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "login": {
+        "fido2Credentials": [],
+        "uris": [
+          {
+            "match": null,
+            "uri": "androidapp://com.example.app"
+          }
+        ],
+        "username": "alex",
+        "password": "App-Passphrase-Of-Good-Length-3!",
+        "totp": null
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000101",
+      "organizationId": null,
+      "folderId": null,
+      "type": 2,
+      "reprompt": 0,
+      "name": "Door code",
+      "notes": "side door: invented",
+      "favorite": false,
+      "fields": [],
+      "secureNote": {
+        "type": 0
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000102",
+      "organizationId": null,
+      "folderId": "5c0e0000-0000-4000-8000-0000000000f1",
+      "type": 3,
+      "reprompt": 1,
+      "name": "Example Bank debit card",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "card": {
+        "cardholderName": "Alex Example",
+        "brand": "Visa",
+        "number": "4111111111111111",
+        "expMonth": "12",
+        "expYear": "2030",
+        "code": "000"
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000103",
+      "organizationId": null,
+      "folderId": null,
+      "type": 4,
+      "reprompt": 0,
+      "name": "Alex (home address)",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "identity": {
+        "title": null,
+        "firstName": "Alex",
+        "middleName": null,
+        "lastName": "Example",
+        "address1": "1 Example Street",
+        "address2": null,
+        "address3": null,
+        "city": "Exampleton",
+        "state": null,
+        "postalCode": "00000",
+        "country": null,
+        "company": null,
+        "email": "alex@example.com",
+        "phone": "555-0100",
+        "ssn": null,
+        "username": "alex",
+        "passportNumber": null,
+        "licenseNumber": null
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000104",
+      "organizationId": null,
+      "folderId": null,
+      "type": 5,
+      "reprompt": 0,
+      "name": "Build server SSH key",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "sshKey": {
+        "privateKey": "invented private key, not real",
+        "publicKey": "ssh-ed25519 invented-not-a-key alex@example.com",
+        "keyFingerprint": "SHA256:invented-not-a-fingerprint"
+      },
+      "collectionIds": null
+    }
+  ]
+}

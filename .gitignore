@@ -1,9 +1,15 @@
-# Everything the scripts write contains vault data. Never commit it.
+# Everything bwtidy writes holds vault data. Never commit it.
 *.json
 !examples/*.json
+!tests/fixtures/*.json
 cleanup.md
+backups/
 backup-*
-__pycache__/
 
-# README image build output (textures and frames)
-docs/readme/.build/
+# Python
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+.ruff_cache/

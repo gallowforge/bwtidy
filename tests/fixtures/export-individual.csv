@@ -1,0 +1,2 @@
+folder,favorite,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp
+Financial,,login,Example Bank,,,0,https://bank.example/login,alex@example.com,tulip-anchor,

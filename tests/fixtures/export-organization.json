@@ -1,0 +1,133 @@
+{
+  "encrypted": false,
+  "collections": [
+    {
+      "id": "5c0e0000-0000-4000-8000-0000000000c1",
+      "organizationId": "5c0e0000-0000-4000-8000-00000000aaaa",
+      "name": "Financial",
+      "externalId": null
+    },
+    {
+      "id": "5c0e0000-0000-4000-8000-0000000000c2",
+      "organizationId": "5c0e0000-0000-4000-8000-00000000aaaa",
+      "name": "Team tools",
+      "externalId": null
+    }
+  ],
+  "items": [
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000301",
+      "organizationId": "5c0e0000-0000-4000-8000-00000000aaaa",
+      "folderId": null,
+      "type": 1,
+      "reprompt": 0,
+      "name": "Team bank",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "login": {
+        "fido2Credentials": [],
+        "uris": [
+          {
+            "match": null,
+            "uri": "https://bank.example"
+          }
+        ],
+        "username": "team@example.com",
+        "password": "tulip-anchor",
+        "totp": null
+      },
+      "collectionIds": [
+        "5c0e0000-0000-4000-8000-0000000000c1"
+      ]
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000302",
+      "organizationId": "5c0e0000-0000-4000-8000-00000000aaaa",
+      "folderId": null,
+      "type": 1,
+      "reprompt": 0,
+      "name": "Team chat",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "login": {
+        "fido2Credentials": [],
+        "uris": [
+          {
+            "match": null,
+            "uri": "https://chat.example"
+          }
+        ],
+        "username": "team@example.com",
+        "password": "tulip-anchor",
+        "totp": null
+      },
+      "collectionIds": [
+        "5c0e0000-0000-4000-8000-0000000000c2"
+      ]
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000303",
+      "organizationId": "5c0e0000-0000-4000-8000-00000000aaaa",
+      "folderId": null,
+      "type": 1,
+      "reprompt": 0,
+      "name": "Team wiki",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "login": {
+        "fido2Credentials": [],
+        "uris": [
+          {
+            "match": null,
+            "uri": "https://wiki.example"
+          }
+        ],
+        "username": "team@example.com",
+        "password": "Wiki-Passphrase-Of-Good-Length-5!",
+        "totp": null
+      },
+      "collectionIds": "5c0e0000-0000-4000-8000-0000000000c2"
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2026-03-14T09:00:00.000Z",
+      "creationDate": "2026-03-14T09:00:00.000Z",
+      "deletedDate": null,
+      "id": "5c0e0000-0000-4000-8000-000000000304",
+      "organizationId": "5c0e0000-0000-4000-8000-00000000aaaa",
+      "folderId": null,
+      "type": 3,
+      "reprompt": 1,
+      "name": "Example Bank debit card",
+      "notes": null,
+      "favorite": false,
+      "fields": [],
+      "card": {
+        "cardholderName": "Alex Example",
+        "brand": "Visa",
+        "number": "4111111111111111",
+        "expMonth": "12",
+        "expYear": "2030",
+        "code": "000"
+      },
+      "collectionIds": [
+        "5c0e0000-0000-4000-8000-0000000000c1"
+      ]
+    }
+  ]
+}

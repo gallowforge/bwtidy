@@ -1,0 +1,114 @@
+# Changelog
+
+All notable changes to bwtidy are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.1.0] - 2026-12-24
+
+### Security
+
+- The session key is no longer passed to `bw` as `--session <key>`, where any
+  process on the machine could read it from the process list. `bw` now takes it
+  from the `BW_SESSION` environment variable only.
+- Item data is sent to `bw create` and `bw edit` on standard input. Before, the
+  whole item, password and TOTP seed included, was an argument.
+- A failing `bw` call no longer prints its arguments. The message names the
+  step and the first line of `bw`'s own error.
+- Every file bwtidy writes is created with mode 0600 whatever the umask is,
+  replaces an older file that was readable by others, and is never written
+  through a symbolic link. Backups go to `./backups`, mode 0700.
+- bwtidy refuses to work in a folder other users can write to, and refuses a
+  plan or backup that is not a plain file of yours.
+- `merge_plan.json` lists URLs as host and path only. Before, it held the full
+  saved URLs, which can carry a password or a token.
+- Reports show URLs as host and path only, and control characters in an item
+  name can no longer reach the terminal.
+- Requests to the model ignore proxy settings from the environment and do not
+  follow redirects, so they cannot be carried off the machine.
+- An internal error prints one line. The traceback, which could quote vault
+  data, is shown only with `BWTIDY_DEBUG=1`.
+
+### Added
+
+- One entry point, `bwtidy <command>`, with the commands `audit`, `dupes`,
+  `dead`, `folders`, `rename`, `fix`, `merge`, `polish`, `final`, `restore` and
+  `clean`. It installs as a command with `pipx install .` or
+  `uv tool install .`.
+- `--dry-run` on every command that changes the vault: print the change, then
+  stop.
+- A confirmation before every change. A run that is not at a terminal refuses
+  unless it is given `--yes`.
+- A check that nothing moved between plan and apply. Every plan records a
+  salted hash of each item it covers, and an apply refuses if one of them has
+  changed or disappeared, or if the plan was edited to name an item it never
+  recorded.
+- A clear refusal when `bw` is not installed, not logged in, or locked.
+- `bwtidy restore [backup]` undoes any apply from its backup: out of the trash,
+  overwritten in place, or created again with its folder.
+- `bwtidy clean` lists and deletes the plans and backups in the current folder.
+- `--export FILE` for `audit`, `dupes` and `dead`: read an unencrypted JSON
+  export, individual or organisation, with no `bw` client. Encrypted, `.csv`
+  and `.zip` exports are refused with a message that says what to do.
+- `--demo` runs any command on the invented sample vault with a stand-in `bw`.
+- Config keys `critical_folders` and `folders`, so the folder names are yours
+  to choose.
+- Any local server with the OpenAI chat API works for the model steps, set with
+  `BWTIDY_MODEL_URL` and `BWTIDY_MODEL`. The only loaded model is picked
+  automatically.
+- `make verify` runs everything CI runs. CI now runs on Linux and macOS.
+- `SECURITY.md`, this changelog, and packaging metadata in `pyproject.toml`.
+
+### Changed
+
+- Applying a plan now asks first. Scripts that ran `apply` unattended need
+  `--yes`.
+- Plans carry the new change records. A plan written by 1.0 is refused; run the
+  `plan` step again.
+- Backups are written to `./backups`. Backups written by 1.0 beside the plans
+  are still found and restored.
+- Organisation items are reported and never changed.
+- A merge that would lose a TOTP seed, note, custom field, passkey or
+  attachment held only by a duplicate is not planned, and the report says why.
+  A merge keeps the surviving entry's own URL match rules.
+- `final` keeps a folder that has gained an item since the plan, and no longer
+  skips changed items without saying so.
+- The audit report is narrower, shows the date an old entry was last changed
+  and no longer counts the "No Folder" row as a folder.
+- Python 3.11 or newer is required. 1.0 asked for 3.10.
+- The README shows one plain terminal picture and real sessions as text.
+
+### Removed
+
+- `bwconfig.py`. The settings it read are unchanged and are now loaded by
+  `bwtidy/config.py`.
+- The default model name. bwtidy uses the model your server has loaded.
+- The image generator for the old README and its pictures.
+
+### Fixed
+
+- `bwmerge.py restore` ignored errors and could create an item twice.
+- `bwrename.py revert` without a plan, and a saved URL with a bad port, ended
+  in a traceback.
+- `cleanup.md` and the reports gave counts such as "1 passwords".
+
+The 1.0 commands still work: `bwaudit.py`, `bwdupes.py`, `bwdead.py`,
+`bwrename.py`, `bwfix.py`, `bwmerge.py`, `bwpolish.py`, `bwfinal.py`, and
+`bwtidy.py plan|apply|verify|revert`.
+
+## [1.0.0] - 2026-11-08
+
+First release: nine scripts that audit a Bitwarden or Vaultwarden vault through
+the `bw` client and tidy it step by step.
+
+- `bwaudit.py`, `bwdupes.py` and `bwdead.py`: read-only reports on reused and
+  weak passwords, missing second factors, duplicates and dead entries.
+- `bwtidy.py`, `bwrename.py` and `bwfix.py`: folders and names proposed by a
+  local model that is sent no password.
+- `bwmerge.py`, `bwpolish.py` and `bwfinal.py`: merge duplicates, trash dead
+  entries, check the result.
+- A backup before every change, and an invented sample vault with a stand-in
+  `bw` for the tests.
+
+[1.1.0]: https://github.com/gallowforge/bwtidy/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/gallowforge/bwtidy/releases/tag/v1.0.0

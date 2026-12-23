@@ -1,8 +1,11 @@
 """
-Deterministic stand-in for LM Studio's OpenAI-compatible API, for tests and
-demos. Answers the two structured-output requests the scripts make:
-"assignments" (folder classification) and "renames" (clean names), using
-keyword rules instead of a model.
+Deterministic stand-in for a local model server (the OpenAI-compatible API
+that LM Studio, Ollama and llama.cpp serve), for the tests and `--demo`.
+
+It answers the two structured-output requests bwtidy makes, "assignments"
+(which folder) and "renames" (a clean name), with keyword rules instead of a
+model. It says nothing about an entry named "mute", so the tests can see what
+bwtidy does with an incomplete reply.
 
     python3 tests/fake_lmstudio.py          # serves on 127.0.0.1:1234
 """
@@ -12,7 +15,9 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-MODEL = "mistralai_mistral-small-3.2-24b-instruct-2506"
+MODEL = "stand-in-keyword-rules"
+# What GET /models lists. Tests change it to offer several models, or none.
+MODELS = [MODEL]
 
 RULES = [
     (r"github|gitlab|npm", "Development"),
@@ -52,7 +57,7 @@ def answer(payload):
     if kind == "assignments":
         rows = [{"id": m.group(1), "folder": classify(line)}
                 for line in text.splitlines()
-                if (m := re.search(r"\bid=(\S+)", line))]
+                if (m := re.search(r"\bid=(\S+)", line)) and "name='mute'" not in line]
         return {"assignments": rows}
     if kind == "renames":
         rows = [{"id": m.group(1), "name": rename(m.group(2))}
@@ -72,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.endswith("/models"):
-            return self._send({"data": [{"id": MODEL}]})
+            return self._send({"data": [{"id": m} for m in MODELS]})
         self._send({"error": "not found"}, 404)
 
     def do_POST(self):
@@ -96,5 +101,5 @@ def start(port=0):
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 1234
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"fake LM Studio on http://127.0.0.1:{port}/v1", file=sys.stderr)
+    print(f"stand-in model on http://127.0.0.1:{port}/v1", file=sys.stderr)
     server.serve_forever()

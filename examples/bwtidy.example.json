@@ -1,5 +1,11 @@
 {
   "_comment": "Copy to ./bwtidy.json (or set BWTIDY_CONFIG). Every key is optional. Values here match examples/sample-vault.json.",
+  "critical_folders": [
+    "Financial",
+    "Email",
+    "Infrastructure",
+    "Government & Utilities"
+  ],
   "decommissioned": {
     "old-webhost": "moved to a new hosting provider"
   },

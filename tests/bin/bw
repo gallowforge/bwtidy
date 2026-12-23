@@ -1,9 +1,19 @@
 #!/usr/bin/env python3
 """
-Fake `bw` CLI for tests and demos. Implements only the subcommands bwtidy uses,
-against a JSON state file ({"folders": [...], "items": [...]}) named by
-$BW_FAKE_VAULT. Trashed items keep a deletedDate and are hidden from
-`list items`, like the real CLI. Never touches a real vault.
+Fake `bw` for the tests and for `bwtidy --demo`. Never touches a real vault.
+
+It implements the subcommands bwtidy uses, against the JSON file named by
+$BW_FAKE_VAULT ({"folders": [...], "items": [...]}). Trashed items keep a
+deletedDate and are hidden from `list items`, as with the real client.
+
+It is stricter than the real client on purpose, so the tests can prove how
+bwtidy calls it:
+  - a `--session` argument is an error: the key belongs in the environment
+  - item data as an argument is an error: it belongs on standard input
+  - with $BW_FAKE_LOG set, every call's arguments are appended to that file
+
+$BW_FAKE_STATUS (locked, unauthenticated) and $BW_FAKE_FAIL (a subcommand
+such as "edit item" that should fail) let the tests reach the refusal paths.
 """
 import base64
 import datetime as dt
@@ -14,7 +24,7 @@ import uuid
 
 
 def now():
-    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
 def fail(msg):
@@ -26,14 +36,27 @@ def main():
     path = os.environ.get("BW_FAKE_VAULT")
     if not path:
         fail("BW_FAKE_VAULT is not set")
-    args, skip = [], False
-    for a in sys.argv[1:]:
-        if skip:
-            skip = False
-        elif a == "--session":
-            skip = True
-        elif a != "--nointeraction":
-            args.append(a)
+    argv = sys.argv[1:]
+    if os.environ.get("BW_FAKE_LOG"):
+        with open(os.environ["BW_FAKE_LOG"], "a") as f:
+            f.write(json.dumps(argv) + "\n")
+    if "--session" in argv:
+        fail("fake bw: the session key was passed on the command line")
+    args = [a for a in argv if a != "--nointeraction"]
+
+    status = os.environ.get("BW_FAKE_STATUS", "unlocked")
+    if status == "unlocked" and not os.environ.get("BW_SESSION"):
+        status = "locked"
+    if args == ["status"]:
+        print(json.dumps({"serverUrl": None, "lastSync": now(),
+                          "userEmail": "alex@example.com", "status": status}))
+        return
+    if status == "unauthenticated":
+        fail("You are not logged in.")
+    if status != "unlocked":
+        fail("Vault is locked.")
+    if os.environ.get("BW_FAKE_FAIL") and " ".join(args).startswith(os.environ["BW_FAKE_FAIL"]):
+        fail("Something went wrong.")
 
     with open(path) as f:
         state = json.load(f)
@@ -50,17 +73,19 @@ def main():
                 return it
         fail("Not found.")
 
-    def decode(b64):
-        return json.loads(base64.b64decode(b64))
+    def payload():
+        return json.loads(base64.b64decode(sys.stdin.read()))
 
     out = None
     match args:
         case ["list", "items"]:
             out = [it for it in items if not it.get("deletedDate")]
+        case ["list", "items", "--trash"]:
+            out = [it for it in items if it.get("deletedDate")]
         case ["list", "folders"]:
             out = folders + [{"object": "folder", "id": None, "name": "No Folder"}]
-        case ["create", "folder", b64]:
-            out = {"object": "folder", "id": new_id(), "name": decode(b64)["name"]}
+        case ["create", "folder"]:
+            out = {"object": "folder", "id": new_id(), "name": payload()["name"]}
             folders.append(out)
         case ["delete", "folder", fid]:
             if not any(f["id"] == fid for f in folders):
@@ -69,15 +94,15 @@ def main():
             for it in items:
                 if it.get("folderId") == fid:
                     it["folderId"] = None
-        case ["create", "item", b64]:
-            out = decode(b64)
+        case ["create", "item"]:
+            out = payload()
             out.update({"object": "item", "id": new_id(), "revisionDate": now()})
             items.append(out)
-        case ["edit", "item", iid, b64]:
+        case ["edit", "item", iid]:
             it = find(iid)
             if it.get("deletedDate"):
                 fail("Item is in the trash.")
-            new = decode(b64)
+            new = payload()
             new.update({"id": iid, "revisionDate": now()})
             items[items.index(it)] = new
             out = new
@@ -90,11 +115,14 @@ def main():
             it.pop("deletedDate")
         case ["sync"]:
             print("Syncing complete.")
+        case ["create" | "edit", _, *rest] if rest:
+            fail("fake bw: item data was passed on the command line")
         case _:
-            fail(f"fake bw: unsupported command: {' '.join(args)}")
+            fail(f"fake bw: unsupported command: {' '.join(args[:2])}")
 
-    with open(path, "w") as f:
-        json.dump(state, f, indent=2)
+    if args[0] in ("create", "edit", "delete", "restore"):   # a read never rewrites the file
+        with open(path, "w") as f:
+            json.dump(state, f, indent=2)
     if out is not None:
         print(json.dumps(out))
 

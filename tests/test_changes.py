@@ -1,0 +1,283 @@
+"""
+The commands that change the vault: folders, rename (and fix), merge (and
+polish), final, restore, clean. Each one is taken through plan, dry run,
+apply and undo.
+"""
+import json
+import os
+import unittest
+
+from helpers import Sandbox
+
+
+class Folders(Sandbox):
+    def test_plan_changes_nothing(self):
+        before = self.snapshot()
+        out = self.bwtidy("folders", "plan")
+        self.assertIn("14 of 16 items would move:", out)
+        self.assertEqual(before, self.snapshot())
+        self.assertEqual(self.writes(), [])
+
+    def test_dry_run_shows_every_move_and_changes_nothing(self):
+        self.bwtidy("folders", "plan")
+        before = self.snapshot()
+        out = self.bwtidy("folders", "apply", "--dry-run")
+        self.assertIn("create folder: Development", out)
+        self.assertIn("github.com                              (none) -> Development", out)
+        self.assertIn("14 items to move, 6 folders to create.", out)
+        self.assertIn("Dry run: nothing was changed.", out)
+        self.assertEqual(before, self.snapshot())
+        self.assertEqual(self.writes(), [])
+        self.assertFalse(os.path.exists(self.path("backups")))
+
+    def test_apply_verify_revert(self):
+        original = {i: it.get("folderId") for i, it in self.live().items()}
+        before = self.snapshot()
+        self.bwtidy("folders", "plan")
+        self.bwtidy("folders", "apply", "--yes")
+        names = self.folder_names()
+        placed = {n: names.get(it.get("folderId")) for n, it in self.by_name().items()}
+        self.assertEqual(placed["github.com"], "Development")
+        self.assertEqual(placed["Router admin"], "Infrastructure")
+        self.assertEqual(placed["Steam"], "Gaming")
+        self.assertEqual(placed["PayPal"], "Financial")           # already there, untouched
+        # Only the folder changed, on every item.
+        for i, it in self.snapshot().items():
+            self.assertEqual({**it, "folderId": None}, {**before[i], "folderId": None})
+        self.assertIn("PASS: all 16 items present", self.bwtidy("folders", "verify"))
+        self.bwtidy("folders", "revert", "--yes")
+        self.assertEqual(original, {i: it.get("folderId") for i, it in self.live().items()})
+
+    def test_verify_detects_a_changed_credential(self):
+        self.bwtidy("folders", "plan")
+        self.edit_vault(lambda s: s["items"][6]["login"].update(password="changed"))
+        out = self.bwtidy("folders", "verify", ok=False)
+        self.assertIn("FAIL: altered credentials in 1 item", out)
+
+    def test_verify_detects_a_missing_item(self):
+        self.bwtidy("folders", "plan")
+        self.edit_vault(lambda s: s["items"].pop())
+        self.assertIn("FAIL: 1 item missing", self.bwtidy("folders", "verify", ok=False))
+
+    def test_revert_leaves_items_that_moved_again(self):
+        self.bwtidy("folders", "plan")
+        self.bwtidy("folders", "apply", "--yes")
+        self.edit_vault(lambda s: s["items"][6].update(folderId=None))      # Steam
+        out = self.bwtidy("folders", "revert", "--yes")
+        self.assertIn("13 items to move back, 1 left alone", out)
+
+    def test_a_model_that_skips_entries_cannot_lose_them(self):
+        # The stand-in answers nothing for entries named "mute": the batch is
+        # retried, halved, and the entry ends in Uncategorized.
+        self.edit_vault(lambda s: s["items"][6].update(name="mute"))
+        self.bwtidy("folders", "plan")
+        plan = json.loads(self.read("plan.json"))
+        self.assertEqual(next(m["to"] for m in plan["moves"] if m["name"] == "mute"),
+                         "Uncategorized")
+
+
+class Rename(Sandbox):
+    def test_plan_dry_run_apply_revert(self):
+        before = {i: it["name"] for i, it in self.live().items()}
+        snapshot = self.snapshot()
+        self.assertIn("3 of 16 items would be renamed", self.bwtidy("rename", "plan"))
+        out = self.bwtidy("rename", "apply", "--dry-run")
+        self.assertIn("github.com                             -> GitHub", out)
+        self.assertEqual(self.writes(), [])
+        self.bwtidy("rename", "apply", "--yes")
+        after = [it["name"] for it in self.live().values()]
+        self.assertEqual(len(after), len({n.lower() for n in after}), "names must be unique")
+        self.assertIn("GitHub", after)
+        # Only the name changed, on every item.
+        for i, it in self.snapshot().items():
+            self.assertEqual({**it, "name": ""}, {**snapshot[i], "name": ""})
+        self.bwtidy("rename", "revert", "--yes")
+        self.assertEqual(before, {i: it["name"] for i, it in self.live().items()})
+
+    def test_fix_repairs_a_bad_plan_without_touching_the_vault(self):
+        self.bwtidy("rename", "plan")
+        path = self.path("rename_plan.json")
+        plan = json.loads(self.read("rename_plan.json"))
+        for r in plan["renames"]:
+            if r["from"] == "GitHub (copy)":
+                r["to"] = "GitHub (alex@example.com) (2"       # echoed email, cut-off tail
+        with open(path, "w") as f:
+            json.dump(plan, f)
+        dry = self.bwtidy("fix", "--dry-run")
+        self.assertIn("1 malformed", dry)
+        self.assertIn("GitHub (alex@example.com) (2", self.read("rename_plan.json"))
+        self.bwtidy("fix")
+        fixed = {r["from"]: r["to"] for r in json.loads(self.read("rename_plan.json"))["renames"]}
+        self.assertNotIn("@", fixed["GitHub (copy)"])
+        self.assertEqual(fixed["GitHub (copy)"].count("("), fixed["GitHub (copy)"].count(")"))
+        self.assertNotEqual(fixed["GitHub (copy)"].lower(), fixed["github.com"].lower())
+        self.assertEqual(self.writes(), [])
+        self.bwtidy("rename", "apply", "--yes")                # the repaired plan applies
+
+    def test_an_empty_name_in_an_edited_plan_is_refused(self):
+        self.bwtidy("rename", "plan")
+        plan = json.loads(self.read("rename_plan.json"))
+        plan["renames"][0]["to"] = "  "
+        with open(self.path("rename_plan.json"), "w") as f:
+            json.dump(plan, f)
+        self.assertIn("is empty. Nothing was changed.",
+                      self.bwtidy("rename", "apply", "--yes", ok=False))
+        self.assertEqual(self.writes(), [])
+
+
+class Merge(Sandbox):
+    def test_plan_and_dry_run_change_nothing(self):
+        before = self.snapshot()
+        out = self.bwtidy("merge", "plan")
+        self.assertIn("MERGE (1 group, 1 copy to the trash)", out)
+        self.assertIn("takes over and trashes: GitHub (copy)", out)
+        self.assertIn("16 items now, 13 after apply.", out)
+        out = self.bwtidy("merge", "apply", "--dry-run")
+        self.assertIn("1 entry to update, 3 to move to the Bitwarden trash.", out)
+        self.assertEqual(before, self.snapshot())
+        self.assertEqual(self.writes(), [])
+
+    def test_apply_polish_restore(self):
+        before = self.snapshot()
+        self.bwtidy("merge", "plan")
+        self.bwtidy("merge", "apply", "--yes")
+        names = set(self.by_name())
+        self.assertEqual(len(self.live()), len(before) - 3)
+        self.assertFalse(names & {"GitHub (copy)", "Old Webhost", "Shut Down Store"})
+        keep = self.by_name()["github.com"]
+        self.assertEqual([u["uri"] for u in keep["login"]["uris"]],
+                         ["https://github.com/login", "https://github.com"])
+        self.assertEqual(keep["login"]["totp"], "JBSWY3DPEHPK3PXP")
+        # Trashed, not purged.
+        trashed = [i["name"] for i in self.state()["items"] if i.get("deletedDate")]
+        self.assertEqual(sorted(trashed), ["GitHub (copy)", "Old Webhost", "Shut Down Store"])
+        self.assertNotIn(["delete", "item"], [c[:2] for c in self.bw_calls() if "--permanent" in c])
+        polish = self.bwtidy("polish")
+        self.assertIn("every URL preserved", polish)
+        self.assertIn("every TOTP seed preserved", polish)
+        self.assertIn("No data was lost in the merge.", polish)
+        self.bwtidy("restore", "--yes")
+        self.assertEqual(before, self.snapshot())
+
+    def test_old_restore_spelling_still_works(self):
+        before = self.snapshot()
+        self.bwtidy("merge", "plan")
+        self.bwtidy("merge", "apply", "--yes")
+        self.bwtidy("merge", "restore", "--yes")
+        self.assertEqual(before, self.snapshot())
+
+    def test_entries_on_different_ports_are_never_merged(self):
+        def add(state):
+            nas = next(i for i in state["items"] if i["name"] == "NAS (old port)")
+            twin = json.loads(json.dumps(nas))
+            twin.update(id="twin", name="NAS")
+            twin["login"]["uris"] = [{"uri": "https://nas.home.arpa:8443", "match": None}]
+            state["items"].append(twin)
+        self.edit_vault(add)
+        self.assertNotIn("NAS", self.bwtidy("merge", "plan").split("MOVE TO THE TRASH")[0])
+
+    def test_a_merge_that_would_lose_a_totp_seed_is_not_planned(self):
+        def give_copy_its_own_seed(state):
+            state["items"][1]["login"]["totp"] = "GEZDGNBVGY3TQOJQ"
+        self.edit_vault(give_copy_its_own_seed)
+        out = self.bwtidy("merge", "plan")
+        self.assertIn("NOT MERGED", out)
+        self.assertIn("GitHub (copy): a different TOTP seed", out)
+        self.assertNotIn("GEZDGNBVGY3TQOJQ", out)
+        self.assertEqual(json.loads(self.read("merge_plan.json"))["merges"], [])
+
+    def test_polish_reports_lost_data(self):
+        self.bwtidy("merge", "plan")
+        self.bwtidy("merge", "apply", "--yes")
+        self.edit_vault(lambda s: s["items"][0]["login"].update(totp=None, uris=[]))
+        out = self.bwtidy("polish", ok=False)
+        self.assertIn("LOST URL: 2", out)
+        self.assertIn("LOST TOTP seed: 1", out)
+        self.assertNotIn("JBSWY3DPEHPK3PXP", out)
+
+    def test_restore_recreates_a_purged_item_and_its_folder(self):
+        self.bwtidy("merge", "plan")
+        self.bwtidy("merge", "apply", "--yes")
+
+        def purge(state):
+            state["items"] = [i for i in state["items"] if i["name"] != "Old Webhost"]
+        self.edit_vault(purge)
+        out = self.bwtidy("restore", "--yes")
+        self.assertIn("Old Webhost                             create again", out)
+        self.assertIn("Restored 3 in place, created 1 again.", out)
+        again = self.by_name()["Old Webhost"]
+        self.assertEqual(again["login"]["password"], "Webhost-Panel-2022-zz")
+
+
+class Final(Sandbox):
+    def test_plan_dry_run_apply_restore(self):
+        before = self.snapshot()
+        out = self.bwtidy("final", "plan")
+        self.assertIn("ADD URL (1)", out)
+        self.assertIn("CONVERT TO SECURE NOTE (1)", out)
+        self.assertIn("DELETE EMPTY FOLDER (1)\n  Misc", out)
+        self.assertIn("LEFT ALONE: same site and user, different password", out)
+        self.assertIn("Dry run", self.bwtidy("final", "apply", "--dry-run"))
+        self.assertEqual(before, self.snapshot())
+        self.assertEqual(self.writes(), [])
+
+        self.bwtidy("final", "apply", "--yes")
+        items = self.by_name()
+        note = items["Laptop recovery key"]
+        self.assertEqual(note["type"], 2)
+        self.assertIsNone(note["login"])
+        self.assertEqual(note["notes"], "value: ABCD-EFGH-IJKL-MNOP")
+        self.assertEqual(items["Corner Shop"]["login"]["uris"][0]["uri"],
+                         "https://shop.example.com")
+        self.assertNotIn("Misc", self.folder_names().values())
+
+        self.bwtidy("restore", "--yes")
+        self.assertEqual(before, self.snapshot())
+
+    def test_uncategorized_entries_are_asked_about_again(self):
+        self.bwtidy("folders", "plan")
+        self.bwtidy("folders", "apply", "--yes")          # Wi-Fi and the key land in Uncategorized
+        self.edit_vault(lambda s: [i.update(name="Shop key") for i in s["items"]
+                                   if i["name"] == "Wi-Fi"])
+        out = self.bwtidy("final", "plan")
+        self.assertIn("MOVE OUT OF UNCATEGORIZED (1)", out)
+        self.bwtidy("final", "apply", "--yes")
+        names = self.folder_names()
+        self.assertEqual(names[self.by_name()["Shop key"]["folderId"]], "Shopping")
+
+    def test_a_folder_the_model_names_is_created_if_it_is_missing(self):
+        def one_uncategorized(state):
+            state["folders"].append({"object": "folder", "id": "unc", "name": "Uncategorized"})
+            state["items"][6].update(folderId="unc")          # Steam
+        self.edit_vault(one_uncategorized)
+        self.assertNotIn("Gaming", self.folder_names().values())
+        self.bwtidy("final", "plan")
+        self.assertIn("create folder: Gaming", self.bwtidy("final", "apply", "--yes"))
+        names = self.folder_names()
+        self.assertEqual(names[self.by_name()["Steam"]["folderId"]], "Gaming")
+
+    def test_a_folder_that_gained_an_item_is_kept(self):
+        self.bwtidy("final", "plan")
+        misc = next(fid for fid, n in self.folder_names().items() if n == "Misc")
+        self.edit_vault(lambda s: s["items"][-1].update(folderId=misc))   # Wi-Fi, not in the plan
+        out = self.bwtidy("final", "apply", "--yes")
+        self.assertIn("keeping folder Misc: it is no longer empty", out)
+        self.assertIn("Misc", self.folder_names().values())
+
+
+class Clean(Sandbox):
+    def test_clean_lists_then_deletes_what_bwtidy_wrote(self):
+        self.bwtidy("dead")
+        self.bwtidy("merge", "plan")
+        self.bwtidy("merge", "apply", "--yes")
+        with open(self.path("notes.txt"), "w") as f:
+            f.write("mine")
+        dry = self.bwtidy("clean", "--dry-run")
+        self.assertIn("whole items in clear text", dry)
+        self.assertTrue(os.path.exists(self.path("merge_plan.json")))
+        self.bwtidy("clean", "--yes")
+        self.assertEqual(sorted(os.listdir(self.dir)), ["bw-calls.log", "notes.txt", "vault.json"])
+
+
+if __name__ == "__main__":
+    unittest.main()

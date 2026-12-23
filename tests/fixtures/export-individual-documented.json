@@ -1,0 +1,76 @@
+{
+  "folders": [
+    {
+      "id": "5c0e0000-0000-4000-8000-0000000000f1",
+      "name": "Financial"
+    }
+  ],
+  "items": [
+    {
+      "passwordHistory": [
+        {
+          "lastUsedDate": "2025-01-01T00:00:00.000Z",
+          "password": "older-tulip"
+        }
+      ],
+      "id": "5c0e0000-0000-4000-8000-000000000201",
+      "organizationId": null,
+      "folderId": "5c0e0000-0000-4000-8000-0000000000f1",
+      "type": 1,
+      "reprompt": 0,
+      "name": "Example Bank",
+      "notes": null,
+      "favorite": false,
+      "fields": [
+        {
+          "name": "memorable word",
+          "value": "invented",
+          "type": 0
+        }
+      ],
+      "login": {
+        "uris": [
+          {
+            "match": null,
+            "uri": "https://bank.example/login"
+          }
+        ],
+        "username": "alex@example.com",
+        "password": "tulip-anchor",
+        "totp": null
+      },
+      "collectionIds": null
+    },
+    {
+      "id": "5c0e0000-0000-4000-8000-000000000202",
+      "organizationId": null,
+      "folderId": null,
+      "type": 1,
+      "name": "Old forum",
+      "login": {
+        "uris": [
+          {
+            "uri": "https://forum.example.org"
+          }
+        ],
+        "username": "alex",
+        "password": "tulip-anchor"
+      }
+    },
+    {
+      "type": 2,
+      "name": "Minimal note",
+      "secureNote": {}
+    },
+    {
+      "type": 3,
+      "name": "Minimal card",
+      "card": {}
+    },
+    {
+      "type": 4,
+      "name": "Minimal identity",
+      "identity": {}
+    }
+  ]
+}
