@@ -4,28 +4,43 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  check:
+  test:
+    name: test (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.11" }
+          - { os: ubuntu-latest, python: "3.15" }
+          - { os: macos-latest, python: "3.15" }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Byte-compile every Python file
+        run: make compile
+
+      - name: Tests (fake bw, stand-in model, invented vaults)
+        run: make test
+
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.15"
 
-      - name: Python syntax
-        run: python3 -m py_compile *.py tests/*.py tests/bin/bw scripts/*.py
-
-      - name: Shell syntax and ShellCheck
+      - name: Ruff
         run: |
-          files=$(git ls-files '*.sh')
-          if [ -n "$files" ]; then
-            bash -n $files
-            shellcheck --severity=error $files
-          else
-            echo "no shell scripts"
-          fi
-
-      - name: End-to-end tests (fake bw, fake LM Studio, synthetic vault)
-        run: python3 -m unittest discover -s tests -v
+          python -m pip install ruff==0.17.8
+          make lint

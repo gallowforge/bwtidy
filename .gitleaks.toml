@@ -1,0 +1,11 @@
+# gitleaks configuration. Run: gitleaks git --no-banner --redact .
+[extend]
+useDefault = true
+
+# examples/sample-vault.json is an invented vault for the tests and the demo
+# (alex@example.com and friends). Every password in it is made up, and the one
+# TOTP seed is JBSWY3DPEHPK3PXP, the specimen used in authenticator
+# documentation. This is the only file exempted.
+[[allowlists]]
+description = "invented sample vault"
+paths = ['''^examples/sample-vault\.json$''']
