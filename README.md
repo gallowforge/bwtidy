@@ -161,6 +161,8 @@ No `bw`? Export the vault as `.json` from any Bitwarden client and run the three
 $ bwtidy audit --export bitwarden_export.json
 ```
 
+An export is your whole vault in clear text. Keep it in the private folder and delete it when you are done; `bwtidy clean` leaves it alone, because bwtidy did not write it.
+
 **4. Change things, one step at a time.** Always in this order: plan, dry run, apply.
 
 ```console
