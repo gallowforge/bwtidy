@@ -94,7 +94,8 @@ class Handler(BaseHTTPRequestHandler):
 def start(port=0):
     """Start in a background thread. Returns (server, base_url)."""
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    # The poll interval is how long shutdown() may take; the default is half a second.
+    threading.Thread(target=server.serve_forever, args=(0.02,), daemon=True).start()
     return server, f"http://127.0.0.1:{server.server_address[1]}/v1"
 
 

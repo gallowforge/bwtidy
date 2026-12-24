@@ -3,7 +3,16 @@ Shared test harness. Every test runs the real command line in a private
 temporary folder, against a copy of examples/sample-vault.json, through the
 fake `bw` in tests/bin and the stand-in model in tests/fake_lmstudio.py.
 No real vault, no network beyond 127.0.0.1.
+
+With BWTIDY_TESTS_IN_PROCESS=1, which `make mutation` sets, the command line
+and the fake `bw` run inside the test process instead of one process each.
+The assertions are the same. It is faster, and the mutation tool can see which
+functions each test reaches.
 """
+import contextlib
+import importlib.machinery
+import importlib.util
+import io
 import json
 import os
 import pty
@@ -11,7 +20,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import traceback
+import types
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -79,6 +91,80 @@ FULL_PASS = [
 ]
 
 
+IN_PROCESS = os.environ.get("BWTIDY_TESTS_IN_PROCESS") == "1"
+FAKE_BW = os.path.join(HERE, "bin", "bw")
+
+
+def _outcome(run, *args):
+    """What the interpreter would make of run(*args): the exit status, with a
+    message given to sys.exit, or a traceback, printed on stderr."""
+    try:
+        code = run(*args)
+    except SystemExit as e:
+        code = e.code
+    except Exception:
+        traceback.print_exc()
+        return 1
+    if code is None or isinstance(code, int):
+        return code or 0
+    print(code, file=sys.stderr)
+    return 1
+
+
+def _fake_bw():
+    loader = importlib.machinery.SourceFileLoader("fake_bw", FAKE_BW)
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader("fake_bw", loader))
+    loader.exec_module(module)
+    return module
+
+
+def bw_in_process(command, *, input, stdin, capture_output, text):
+    """Stands in for subprocess.run in bwtidy/vault.py. It can only ever run
+    the fake client, whatever `bw` is on PATH. It takes exactly the arguments
+    vault.py must give: without input, bw must not inherit the terminal."""
+    if not (capture_output and text and (stdin is None) == (input is not None)):
+        raise AssertionError("bw would share the terminal, or its output would be lost")
+    if command[0] == "bw":
+        if shutil.which("bw") != FAKE_BW:
+            raise FileNotFoundError("bw")
+        arguments = command[1:]
+    elif command[:2] == [sys.executable, FAKE_BW]:
+        arguments = command[2:]
+    else:
+        raise AssertionError(f"not the fake bw: {command[:2]}")
+    out, err = io.StringIO(), io.StringIO()
+    with mock.patch.object(sys, "argv", [FAKE_BW, *arguments]), \
+            mock.patch.object(sys, "stdin", io.StringIO(input or "")), \
+            contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = _outcome(_fake_bw().main)
+    return subprocess.CompletedProcess(command, code, out.getvalue(), err.getvalue())
+
+
+def bwtidy_in_process(args, cwd, env, stdin):
+    """`python3 bwtidy.py <args>`, in this process, leaving nothing behind."""
+    from bwtidy import cli, model, vault
+    out, err = io.StringIO(), io.StringIO()
+    old_cwd, old_umask, old_path = os.getcwd(), os.umask(0), list(sys.path)
+    os.umask(old_umask)
+    terminal = open(os.devnull if stdin == subprocess.DEVNULL else os.dup(stdin))
+    fake = types.SimpleNamespace(run=bw_in_process, DEVNULL=subprocess.DEVNULL)
+    try:
+        os.chdir(cwd)
+        with terminal, mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch.object(vault, "subprocess", fake), \
+                mock.patch.object(vault, "COMMAND", vault.COMMAND), \
+                mock.patch.object(vault, "EXPORT", None), \
+                mock.patch.object(model, "_chosen", None), \
+                mock.patch.object(sys, "stdin", terminal), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = _outcome(cli.main, list(args))
+    finally:
+        os.chdir(old_cwd)
+        os.umask(old_umask)
+        sys.path[:] = old_path
+    return subprocess.CompletedProcess(args, code, out.getvalue(), err.getvalue())
+
+
 class Sandbox(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -99,6 +185,8 @@ class Sandbox(unittest.TestCase):
                         BW_SESSION=SESSION,
                         BW_FAKE_VAULT=self.vault,
                         BW_FAKE_LOG=self.bw_log,
+                        # Were a real client ever started, it would find no account here.
+                        BITWARDENCLI_APPDATA_DIR=self.dir,
                         BWTIDY_CONFIG=CONFIG,
                         BWTIDY_MODEL_URL=self.llm_url)
         for name in ("BWTIDY_ALLOW_REMOTE_LLM", "BW_FAKE_STATUS", "BW_FAKE_FAIL",
@@ -113,9 +201,13 @@ class Sandbox(unittest.TestCase):
 
     def bwtidy(self, *args, ok=True, env=None, script="bwtidy.py", stdin=subprocess.DEVNULL):
         """Run `python3 bwtidy.py <args>` in the sandbox. Returns stdout + stderr."""
-        p = subprocess.run([sys.executable, os.path.join(ROOT, script), *args],
-                           cwd=self.dir, env=env or self.env, stdin=stdin,
-                           capture_output=True, text=True, timeout=60)
+        env = env or self.env
+        if IN_PROCESS and script == "bwtidy.py" and "PYTHONPATH" not in env:
+            p = bwtidy_in_process(args, self.dir, env, stdin)
+        else:
+            p = subprocess.run([sys.executable, os.path.join(ROOT, script), *args],
+                               cwd=self.dir, env=env, stdin=stdin,
+                               capture_output=True, text=True, timeout=60)
         self.code = p.returncode
         if ok:
             self.assertEqual(p.returncode, 0, f"{script} {args}\n{p.stdout}\n{p.stderr}")
