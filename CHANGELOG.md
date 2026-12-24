@@ -14,6 +14,9 @@ All notable changes to bwtidy are listed here. The format follows
 
 ### Added
 
+- Mutation testing with `make mutation`, once a week on GitHub and on request.
+  `docs/mutation-testing.md` has the score and the reason for every change to
+  the code that the tests do not catch.
 - 170 tests, among them one pass through every command that is compared word
   for word.
 

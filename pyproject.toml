@@ -41,3 +41,17 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "bwtidy/folders.py" = ["E501"]     # the prompt is kept exactly as it was tested
+
+[tool.mutmut]
+source_paths = ["bwtidy"]
+only_mutate = [
+    "bwtidy/audit.py", "bwtidy/clean.py", "bwtidy/config.py", "bwtidy/confirm.py",
+    "bwtidy/dead.py", "bwtidy/dupes.py", "bwtidy/export.py", "bwtidy/final.py",
+    "bwtidy/fix.py", "bwtidy/folders.py", "bwtidy/merge.py", "bwtidy/model.py",
+    "bwtidy/polish.py", "bwtidy/rename.py", "bwtidy/restore.py", "bwtidy/store.py",
+    "bwtidy/text.py", "bwtidy/urls.py", "bwtidy/vault.py",
+]
+also_copy = [
+    "examples", "tests", "CHANGELOG.md", "bwtidy.py", "bwaudit.py", "bwdead.py", "bwdupes.py",
+    "bwfinal.py", "bwfix.py", "bwmerge.py", "bwpolish.py", "bwrename.py",
+]

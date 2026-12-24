@@ -1,0 +1,40 @@
+name: mutation
+
+# Not part of CI on a push: it runs once a week and on request, and fails if the score drops
+# under the bar in the Makefile. docs/mutation-testing.md says what it covers.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    name: mutation
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Mutate bwtidy and run the tests against every change
+        run: make mutation
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: |
+            mutants/report.txt
+            mutants/mutmut-cicd-stats.json
+          if-no-files-found: warn
