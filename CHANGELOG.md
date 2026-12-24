@@ -6,6 +6,8 @@ All notable changes to bwtidy are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-24
+
 ### Changed
 
 - A merge backup records which entries were trashed as dead, so `polish` no
@@ -186,7 +188,8 @@ the `bw` client and tidy it step by step.
 - A backup before every change, and an invented sample vault with a stand-in
   `bw` for the tests.
 
-[Unreleased]: https://github.com/gallowforge/bwtidy/compare/v1.2.0...main
+[Unreleased]: https://github.com/gallowforge/bwtidy/compare/v1.2.1...main
+[1.2.1]: https://github.com/gallowforge/bwtidy/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/gallowforge/bwtidy/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/gallowforge/bwtidy/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/gallowforge/bwtidy/releases/tag/v1.0.0
