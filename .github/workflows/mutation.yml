@@ -34,7 +34,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: mutation-report
-          path: |
-            mutants/report.txt
-            mutants/mutmut-cicd-stats.json
+          path: mutants/report.txt
           if-no-files-found: warn
