@@ -9,3 +9,10 @@ useDefault = true
 [[allowlists]]
 description = "invented sample vault"
 paths = ['''^examples/sample-vault\.json$''']
+
+# The alphabet as a password: tests/test_decisions.py uses it for the boundary
+# between a weak password and a sound one.
+[[allowlists]]
+description = "invented passwords of the weak-password test"
+regexTarget = "secret"
+regexes = ['''(?i)^abcdefghij12$''']
