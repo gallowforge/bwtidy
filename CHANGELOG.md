@@ -8,12 +8,20 @@ All notable changes to bwtidy are listed here. The format follows
 
 ### Changed
 
+- A merge backup records which entries were trashed as dead, so `polish` no
+  longer needs the plan for that.
 - `folders revert` and `rename revert` say why an entry is left alone: moved or
   renamed again since the apply, already as it was before, or no longer in the
   vault.
 
 ### Fixed
 
+- `polish` compared a merge backup with whatever `merge_plan.json` was there. An
+  entry that a later plan listed as dead was left out of the check, so its loss
+  could be reported as "No data was lost". It now uses the list in the backup,
+  or a plan it can prove the backup was made for. It says so when the plan here
+  is another one, and when a backup from before this version names no such
+  entries it excuses nothing.
 - `folders revert` before an apply, with a target folder that did not exist yet,
   listed every entry without a folder as moved and saved it again.
 - `rename` no longer cuts a detail it adds, such as a user name, in the middle of

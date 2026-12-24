@@ -474,6 +474,9 @@ $ bwtidy polish saved.json   # a backup of things that are gone
 Live vault: 76 items, 5 folders
 
 MERGE INTEGRITY (against saved.json, 13 items)
+  merge_plan.json is not the plan this backup was made for, so it was not used.
+  This backup does not say which entries were trashed as dead. If there were
+  any, they are counted as lost below.
   LOST URL: 13
     Lost 00  lost00.example/a
     Lost 01  lost01.example/a

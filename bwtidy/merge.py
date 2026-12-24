@@ -213,7 +213,8 @@ def cmd_apply(args):
     if not confirm.proceed(args, f"Update {len(merges)} and trash {trashing}?"):
         return
 
-    backup = store.write_backup("merge", [live[i] for i in plan["seen"]], vault.folders())
+    backup = store.write_backup("merge", [live[i] for i in plan["seen"]], vault.folders(),
+                                trashed_as_dead=[d["id"] for d in deletes])
     print(f"Backed up {count(len(plan['seen']), 'item')} to {backup}")
     trashed = 0
     try:

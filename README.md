@@ -222,7 +222,7 @@ The names from version 1.0 still work: `bwaudit.py`, `bwdupes.py`, `bwdead.py`, 
 | `plan.json`, `rename_plan.json`, `merge_plan.json`, `final_plan.json` | Item ids, names, folder names, the host and path of URLs, salted hashes. No password, TOTP seed or note |
 | `fingerprint.json` | Salted hashes of each item's credentials, for `folders verify` |
 | `cleanup.md` | Item names, usernames, hosts and the reason each is listed |
-| `backups/backup-*.json` | **Whole items in clear text**: passwords, TOTP seeds, notes, everything |
+| `backups/backup-*.json` | **Whole items in clear text**: passwords, TOTP seeds, notes, everything. A merge backup also lists the ids it trashed as dead |
 
 **Backups are the sensitive part.** They exist so that every apply can be undone, and they stay until you remove them. `bwtidy clean` lists them, asks, and deletes them. Deleting a file does not scrub it from an SSD or from a file system that keeps snapshots, so work on an encrypted disk and keep the folder out of anything that syncs or backs up to another machine.
 
@@ -263,7 +263,7 @@ The tests run the real command line in subprocesses against a stand-in `bw` ([`t
 | Suite | Tests | What it covers | Command |
 | --- | --- | --- | --- |
 | `tests/test_reports.py` | 20 | Each check of `audit`, `dupes` and `dead` on the sample vault, and the config file | `python3 -m unittest discover -s tests -p test_reports.py` |
-| `tests/test_changes.py` | 33 | Plan, dry run, apply and undo for `folders`, `rename`, `merge`, `final`, `restore` and `clean` | `python3 -m unittest discover -s tests -p test_changes.py` |
+| `tests/test_changes.py` | 37 | Plan, dry run, apply and undo for `folders`, `rename`, `merge`, `final`, `restore` and `clean` | `python3 -m unittest discover -s tests -p test_changes.py` |
 | `tests/test_safety.py` | 42 | Session key and item data never on a command line, in output or in a plan; file modes and links; refusals for a locked vault, no session, a changed or deleted item, an edited plan, no terminal; the model's limits; no network use; organisation items | `python3 -m unittest discover -s tests -p test_safety.py` |
 | `tests/test_exports.py` | 15 | Individual and organisation exports with every item type; clear messages for encrypted, `.csv` and `.zip` files | `python3 -m unittest discover -s tests -p test_exports.py` |
 | `tests/test_cli.py` | 13 | The one entry point, the 1.0 names, backups written by 1.0, and `--demo` | `python3 -m unittest discover -s tests -p test_cli.py` |
@@ -275,7 +275,7 @@ The tests run the real command line in subprocesses against a stand-in `bw` ([`t
 | `tests/test_client.py` | 7 | How `bw` is called, and what is shown when it fails | `python3 -m unittest discover -s tests -p test_client.py` |
 | `tests/test_transcript.py` | 5 | One pass through every command, compared word for word | `python3 -m unittest discover -s tests -p test_transcript.py` |
 
-One command runs all 307 tests, byte-compiles every file and runs the linter, which is everything CI runs:
+One command runs all 311 tests, byte-compiles every file and runs the linter, which is everything CI runs:
 
 ```console
 $ make verify

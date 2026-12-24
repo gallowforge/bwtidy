@@ -224,6 +224,76 @@ class Merge(Sandbox):
         self.assertIn("LOST TOTP seed: 1", out)
         self.assertNotIn("JBSWY3DPEHPK3PXP", out)
 
+    def later_plan_that_names_the_survivor(self):
+        """Merge, then plan again with GitHub listed as gone, then lose GitHub."""
+        self.bwtidy("merge", "plan")
+        self.bwtidy("merge", "apply", "--yes")
+        with open(self.path("bwtidy.json"), "w") as f:
+            json.dump({"decommissioned": {"github": "closed"}}, f)
+        self.bwtidy("merge", "plan", env=dict(self.env, BWTIDY_CONFIG=self.path("bwtidy.json")))
+        self.assertIn("github.com", self.read("merge_plan.json"))
+        self.edit_vault(lambda s: s["items"].pop(0))
+
+    def change_backup(self, change):
+        name, = os.listdir(self.path("backups"))
+        saved = json.loads(self.read("backups", name))
+        saved = change(saved) or saved
+        with open(self.path("backups", name), "w") as f:
+            json.dump(saved, f)
+
+    OTHER = "  merge_plan.json is not the plan this backup was made for, so it was not used.\n"
+    UNKNOWN = ("  This backup does not say which entries were trashed as dead. If there were\n"
+               "  any, they are counted as lost below.\n")
+
+    def test_a_later_plan_cannot_hide_what_was_lost(self):
+        self.later_plan_that_names_the_survivor()
+        out = self.bwtidy("polish", ok=False)
+        self.assertIn(f", 2 items)\n{self.OTHER}  LOST URL: 2\n", out)
+        self.assertIn("  LOST TOTP seed: 1\n    github.com\n", out)
+        self.assertNotIn("No data was lost", out)
+        # What merge itself trashed as dead is still not called lost.
+        self.assertNotIn("Webhost", out.split("DUPLICATE NAMES")[0])
+
+    def test_a_backup_from_before_with_a_later_plan_excuses_nothing(self):
+        self.later_plan_that_names_the_survivor()
+        self.change_backup(lambda saved: saved.pop("trashed_as_dead") and None)
+        out = self.bwtidy("polish", ok=False)
+        self.assertIn(f", 4 items)\n{self.OTHER}{self.UNKNOWN}  LOST URL: 4\n", out)
+
+    def test_a_backup_from_before_is_matched_to_its_own_plan(self):
+        self.bwtidy("merge", "plan")
+        self.bwtidy("merge", "apply", "--yes")
+        own = self.bwtidy("polish")
+        self.assertIn(", 2 items)\n  every URL preserved\n", own)
+        self.change_backup(lambda saved: saved.pop("trashed_as_dead") and None)
+        self.assertEqual(self.bwtidy("polish"), own)
+        # One item that is not as the plan saw it, and it is no longer that plan.
+        plan = json.loads(self.read("merge_plan.json"))
+        plan["seen"][next(iter(plan["seen"]))] = "0" * 64
+        with open(self.path("merge_plan.json"), "w") as f:
+            json.dump(plan, f)
+        self.assertIn(self.OTHER + self.UNKNOWN + "  LOST URL: 2\n",
+                      self.bwtidy("polish", ok=False))
+        os.remove(self.path("merge_plan.json"))
+        self.assertIn(", 4 items)\n" + self.UNKNOWN + "  LOST URL: 2\n",
+                      self.bwtidy("polish", ok=False))
+
+    def test_a_plan_or_backup_of_version_1_0_is_not_trusted(self):
+        self.bwtidy("merge", "plan")
+        self.bwtidy("merge", "apply", "--yes")
+        self.change_backup(lambda saved: saved["items"])
+        plan = json.loads(self.read("merge_plan.json"))
+        for old in ({"merges": plan["merges"], "deletes": plan["deletes"]}, [],
+                    {**{k: v for k, v in plan.items() if k != "seen"}}):
+            with open(self.path("merge_plan.json"), "w") as f:
+                json.dump(old, f)
+            self.assertIn("  merge_plan.json cannot be matched to this backup, so it was not "
+                          "used.\n" + self.UNKNOWN, self.bwtidy("polish", ok=False))
+        for change in ({"kind": "rename"}, {"salt": "0"}):
+            with open(self.path("merge_plan.json"), "w") as f:
+                json.dump({**plan, **change}, f)
+            self.assertIn(self.OTHER + self.UNKNOWN, self.bwtidy("polish", ok=False))
+
     def test_restore_recreates_a_purged_item_and_its_folder(self):
         self.bwtidy("merge", "plan")
         self.bwtidy("merge", "apply", "--yes")

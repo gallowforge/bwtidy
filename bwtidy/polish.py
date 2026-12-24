@@ -5,6 +5,9 @@ bwtidy polish: prove the merge lost nothing, then list what is left to fix.
 
 Compares the live vault with the backup written before the merge and checks
 that every URL, TOTP seed and note that existed before still exists now.
+Entries that merge trashed as dead were meant to go. Which ones is read from
+the backup, or from a plan that is proven to be the one the backup was made
+for; a later merge_plan.json says nothing about an earlier merge.
 Then it lists what remains. It is read-only.
 """
 
@@ -34,6 +37,33 @@ def lost(saved, items):
     return out
 
 
+def is_plan_of(plan, saved):
+    """Whether this merge plan is the one the backup was made for: it recorded
+    exactly the items of the backup, exactly as they are saved there."""
+    return (isinstance(plan, dict) and plan.get("kind") == "merge" and "salt" in plan
+            and plan.get("seen") == store.seen(plan["salt"], saved.values()))
+
+
+def trashed_as_dead(path, saved):
+    """({ids that merge trashed as dead}, a line to print or ""). Without proof
+    nothing is excused: a wrong alarm is better than a loss nobody hears of."""
+    plan = store.read_json(merge.PLAN, "") if os.path.exists(merge.PLAN) else None
+    matches = is_plan_of(plan, saved)
+    # Version 1.0 recorded nothing in a plan that could be compared.
+    known = isinstance(plan, dict) and "seen" in plan
+    other = (f"  {merge.PLAN} " + ("is not the plan this backup was made for" if known
+                                   else "cannot be matched to this backup")
+             + ", so it was not used.\n")
+    backup = store.read_json(path, "")
+    if "bwtidy_backup" in backup and "trashed_as_dead" in backup:
+        return set(backup["trashed_as_dead"]), "" if plan is None or matches else other
+    if matches:
+        return {d["id"] for d in plan["deletes"]}, ""
+    return set(), (other if plan is not None else "") + (
+        "  This backup does not say which entries were trashed as dead. If there were\n"
+        "  any, they are counted as lost below.\n")
+
+
 def run(args):
     store.require_private_cwd()
     vault.require_unlocked()
@@ -43,15 +73,12 @@ def run(args):
     problems, checked = 0, bool(args.backup or store.backups("merge"))
     if checked:
         path, saved, _ = store.read_backup(args.backup, "merge")
-        # Entries the plan trashed as dead were meant to go; they are not "lost".
-        dead = set()
-        if os.path.exists(merge.PLAN):
-            plan = store.read_json(merge.PLAN, "")
-            dead = {d["id"] for d in plan.get("deletes", [])}
+        dead, about_the_plan = trashed_as_dead(path, saved)
         saved = {i: it for i, it in saved.items() if i not in dead}
         missing = lost(saved, items)
         problems = len(missing)
         print(f"MERGE INTEGRITY (against {path}, {count(len(saved), 'item')})")
+        print(about_the_plan, end="")
         for kind in ("URL", "TOTP seed", "note"):
             rows = [m for m in missing if m[0] == kind]
             if rows:

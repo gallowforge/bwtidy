@@ -147,8 +147,9 @@ def _backup_dir():
     return BACKUPS
 
 
-def write_backup(kind, items, folders):
-    """Save whole items, in clear text, before they are changed. Returns the path."""
+def write_backup(kind, items, folders, trashed_as_dead=None):
+    """Save whole items, in clear text, before they are changed. Returns the path.
+    A merge also records which of them it trashes as dead, for `bwtidy polish`."""
     folder = _backup_dir()
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     path, n = os.path.join(folder, f"backup-{kind}-{stamp}.json"), 1
@@ -160,6 +161,7 @@ def write_backup(kind, items, folders):
         "created": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "folders": {fid: name for fid, name in folders.items()
                     if any(it.get("folderId") == fid for it in items)},
+        **({} if trashed_as_dead is None else {"trashed_as_dead": trashed_as_dead}),
         "items": {it["id"]: it for it in items},
     })
     return path
