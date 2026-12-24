@@ -301,6 +301,7 @@ It needs `make` and either `ruff` or `uv` for the lint step. CI runs it on Ubunt
 
 - Report a vulnerability privately: see [SECURITY.md](SECURITY.md).
 - What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+- How to work on bwtidy: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Licence: [MIT](LICENSE).
 
 Made by [Ali Husain](https://gallowforge.dev).

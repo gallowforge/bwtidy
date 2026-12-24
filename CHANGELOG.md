@@ -14,6 +14,8 @@ All notable changes to bwtidy are listed here. The format follows
 
 ### Added
 
+- `CONTRIBUTING.md`: how to set up, where things are, one command for each
+  suite, and what a change needs before it is merged.
 - Mutation testing with `make mutation`, once a week on GitHub and on request.
   `docs/mutation-testing.md` has the score and the reason for every change to
   the code that the tests do not catch.
