@@ -10,8 +10,9 @@ takes over the others' URLs, and the copies go to the trash. Autofill still
 works on every URL afterwards. Entries that differ by port are never merged:
 those are separate services.
 
-DELETE: only entries on a domain you listed in `dead_domains`, or matching a
-service you listed in `decommissioned`. Nothing else, ever.
+DELETE: only entries whose every website is on a domain you listed in
+`dead_domains`, or whose name or host matches a service you listed in
+`decommissioned`. Nothing else, ever.
 
 Every affected item is saved to ./backups before any change, deletes go to
 the Bitwarden trash, and `bwtidy restore` undoes the whole apply.
@@ -106,23 +107,26 @@ def merged_uris(keep, drop):
 
 
 def confirmed_dead(items, cfg, alive=None):
-    """{item id: reason} for entries the configuration names as gone. With a
-    DNS result, a dead domain must also fail to resolve now."""
-    false_positives = set(cfg["dns_false_positives"])
-    dead_domains = set(cfg["dead_domains"])
+    """{item id: reason} for entries the configuration names as gone. An entry
+    that also has a website which is not gone is kept. With a DNS result, a
+    dead domain must also fail to resolve now."""
+    gone = listed_domains(cfg)
+    if alive is not None:
+        gone = {d for d in gone if alive.get(d) is False}
     flagged = {}
     for it in items:
-        hay = f"{it['name']} {' '.join(urls.uris(it))}".lower()
-        for key, why in cfg["decommissioned"].items():
-            if key in hay:
-                flagged[it["id"]] = why
-                break
-        for host in urls.hosts(it):
-            if host in false_positives or host not in dead_domains:
-                continue
-            if alive is None or alive.get(host) is False:
-                flagged.setdefault(it["id"], f"{host} is listed in dead_domains")
+        why, hosts = dead.moved_off(it, cfg["decommissioned"]), urls.hosts(it)
+        if why is not None:
+            flagged[it["id"]] = why
+        elif hosts and gone.issuperset(hosts):
+            flagged[it["id"]] = f"{hosts[0]} is listed in dead_domains"
     return flagged
+
+
+def listed_domains(cfg):
+    """The domains the configuration calls dead, without the known false positives."""
+    return ({d.lower() for d in cfg["dead_domains"]}
+            - {d.lower() for d in cfg["dns_false_positives"]})
 
 
 def cmd_plan(args):
@@ -134,7 +138,7 @@ def cmd_plan(args):
 
     alive = None
     if args.dns:
-        listed = {h for it in items for h in urls.hosts(it)} & set(cfg["dead_domains"])
+        listed = {h for it in items for h in urls.hosts(it)} & listed_domains(cfg)
         print(f"Resolving {len(listed)} listed domains through your DNS resolver ...")
         alive = dead.resolves(listed)
 

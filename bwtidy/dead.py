@@ -52,9 +52,21 @@ def resolves(hosts):
         return dict(pool.map(check, sorted(hosts)))
 
 
+def moved_off(item, decommissioned):
+    """Why the configuration says this service is gone, or None. A key counts
+    when it is part of the entry's name or of a host, in any letter case. The
+    path and the query of a URL do not count, and neither does a blank key."""
+    places = [item["name"].lower(), *urls.hosts(item)]
+    for key, why in decommissioned.items():
+        part = key.strip().lower()
+        if part and any(part in place for place in places):
+            return why
+    return None
+
+
 def evidence(items, cfg, now, alive=None):
     """({item id: tier letter}, {item id: [reasons]}). Pure."""
-    decommissioned = cfg["decommissioned"]
+    false_positives = {d.lower() for d in cfg["dns_false_positives"]}
     suffix = (cfg["private_host"].get("suffix") or "").lower().lstrip(".")
     live_ports = set(cfg["private_host"].get("live_ports") or [])
     tier, reasons = {}, defaultdict(list)
@@ -81,11 +93,9 @@ def evidence(items, cfg, now, alive=None):
 
     for it in items:
         host, port, _ = urls.first(it)
-        hay = f"{it['name']} {host}".lower()
-        for key, why in decommissioned.items():
-            if key in hay:
-                flag(it, "C", why)
-                break
+        why = moved_off(it, cfg["decommissioned"])
+        if why is not None:
+            flag(it, "C", why)
         if (suffix and (host == suffix or host.endswith("." + suffix))
                 and port and port not in live_ports):
             flag(it, "C", f"port {port} is no longer served on {suffix}")
@@ -94,7 +104,7 @@ def evidence(items, cfg, now, alive=None):
             flag(it, "D", f"not changed since {changed:%Y-%m-%d}")
         if host and urls.is_local(host):
             flag(it, "E", "local address, only valid on that network")
-        if alive is not None and alive.get(host) is False:
+        if alive is not None and alive.get(host) is False and host not in false_positives:
             flag(it, "B", f"{host} does not resolve")
     return tier, reasons
 
