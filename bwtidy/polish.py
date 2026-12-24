@@ -40,8 +40,8 @@ def run(args):
     items, folders = vault.items(), vault.folders()
     print(f"Live vault: {len(items)} items, {len(folders)} folders\n")
 
-    problems = 0
-    if args.backup or store.backups("merge"):
+    problems, checked = 0, bool(args.backup or store.backups("merge"))
+    if checked:
         path, saved, _ = store.read_backup(args.backup, "merge")
         # Entries the plan trashed as dead were meant to go; they are not "lost".
         dead = set()
@@ -78,7 +78,8 @@ def run(args):
         sites = sorted({urls.registrable(h) for h in urls.hosts(it)})
         if user and sites:
             by_login[(sites[0], user.lower())].append(it)
-    pairs = [(k, g) for k, g in sorted(by_login.items()) if len(g) > 1]
+    pairs = [(k, g) for k, g in sorted(by_login.items())
+             if len({i["login"].get("password") for i in g}) > 1]
     for (host, user), group in pairs:
         print(f"  {host} [{user}]: {', '.join(i['name'] for i in group)}")
     if not pairs:
@@ -113,4 +114,5 @@ def run(args):
     if problems:
         print(f"\n{count(problems, 'integrity problem')}. Put everything back with: bwtidy restore")
         return 1
-    print("\nNo data was lost in the merge. Everything above is cosmetic.")
+    print("\n" + ("No data was lost in the merge." if checked else "No merge was checked.")
+          + " Everything above is cosmetic.")

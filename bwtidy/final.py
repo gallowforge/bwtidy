@@ -8,8 +8,9 @@ bwtidy final: the last pass.
      doing once entries have real names instead of raw hostnames.
   2. Adds the URL you configured to logins that have none, so autofill works.
   3. Converts the entries you listed that are not logins (a device, a
-     recovery key) into Secure Notes. The username and the secret move into
-     the note text.
+     recovery key) into Secure Notes. The username, the secret, a TOTP seed
+     and the URLs move into the note text. An entry with a passkey is left
+     alone, because a note cannot hold one.
   4. Deletes folders that are empty.
   5. Reports the pairs it will not guess at (same site and user, different
      password) with the age of each password.
@@ -84,9 +85,11 @@ def cmd_plan(args):
     item_name = {it["id"]: it["name"] for it in items}
 
     add_url = [{"id": it["id"], "name": it["name"], "url": cfg["add_url"][it["name"]]}
-               for it in items if it["name"] in cfg["add_url"] and not urls.uris(it)]
-    to_note = [{"id": it["id"], "name": it["name"]}
-               for it in items if it["name"] in cfg["to_note"] and it.get("type") == 1]
+               for it in items if it["name"] in cfg["add_url"] and it.get("type") == 1
+               and not urls.uris(it)]
+    listed = [it for it in items if it["name"] in cfg["to_note"] and it.get("type") == 1]
+    passkeys = [it for it in listed if (it.get("login") or {}).get("fido2Credentials")]
+    to_note = [{"id": it["id"], "name": it["name"]} for it in listed if it not in passkeys]
 
     # A folder may only go if nothing is in it and nothing is about to land in it.
     used = ({it.get("folderId") for it in everything}
@@ -106,6 +109,8 @@ def cmd_plan(args):
     print()
     show({"moves": [{"name": item_name[i], "to": f} for i, f in moves.items()],
           "add_url": add_url, "to_note": to_note, "drop_folders": drop_folders})
+    for it in passkeys:
+        print(f"NOT CONVERTED: {it['name']} holds a passkey, which a note cannot")
 
     pairs = defaultdict(list)
     for it in items:
@@ -181,7 +186,9 @@ def cmd_apply(args):
             it = live[r["id"]]
             login = it.get("login") or {}
             moved = [f"{label}: {login[key]}" for label, key in
-                     (("username", "username"), ("value", "password")) if login.get(key)]
+                     (("username", "username"), ("value", "password"), ("totp", "totp"))
+                     if login.get(key)]
+            moved += [f"url: {u}" for u in urls.uris(it)]
             live[r["id"]] = {**it, "type": 2, "login": None, "secureNote": {"type": 0},
                              "notes": "\n".join([it.get("notes") or "", *moved]).strip()}
             vault.edit_item(live[r["id"]])

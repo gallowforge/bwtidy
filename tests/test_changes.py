@@ -256,6 +256,34 @@ class Final(Sandbox):
         names = self.folder_names()
         self.assertEqual(names[self.by_name()["Steam"]["folderId"]], "Gaming")
 
+    def test_a_conversion_to_a_note_loses_nothing(self):
+        def fill(state):
+            key = state["items"][11]                          # Laptop recovery key
+            key["notes"] = "in the drawer"
+            key["login"].update(username="alex", totp="JBSWY3DPEHPK3PXP", uris=[
+                {"uri": "https://example.com/a?token=x", "match": None}, {"uri": "com.example"}])
+        self.edit_vault(fill)
+        out = self.bwtidy("final", "plan") + self.bwtidy("final", "apply", "--yes")
+        self.assertNotIn("JBSWY3DPEHPK3PXP", out)
+        self.assertEqual(self.by_name()["Laptop recovery key"]["notes"], "\n".join([
+            "in the drawer", "username: alex", "value: ABCD-EFGH-IJKL-MNOP",
+            "totp: JBSWY3DPEHPK3PXP", "url: https://example.com/a?token=x", "url: com.example"]))
+
+    def test_an_entry_with_a_passkey_is_not_converted_to_a_note(self):
+        self.edit_vault(lambda s: s["items"][11]["login"].update(
+            fido2Credentials=[{"credentialId": "invented", "rpId": "example.com"}]))
+        out = self.bwtidy("final", "plan")
+        self.assertIn("NOT CONVERTED: Laptop recovery key holds a passkey", out)
+        self.assertNotIn("CONVERT TO SECURE NOTE", out)
+        self.assertEqual(json.loads(self.read("final_plan.json"))["to_note"], [])
+
+    def test_a_url_is_only_added_to_a_login(self):
+        self.edit_vault(lambda s: s["items"][15].update(name="Corner Shop", login=None))   # a note
+        self.bwtidy("final", "plan")
+        self.assertEqual([r["id"] for r in json.loads(self.read("final_plan.json"))["add_url"]],
+                         [self.state()["items"][12]["id"]])
+        self.bwtidy("final", "apply", "--yes")
+
     def test_a_folder_that_gained_an_item_is_kept(self):
         self.bwtidy("final", "plan")
         misc = next(fid for fid, n in self.folder_names().items() if n == "Misc")
@@ -263,6 +291,114 @@ class Final(Sandbox):
         out = self.bwtidy("final", "apply", "--yes")
         self.assertIn("keeping folder Misc: it is no longer empty", out)
         self.assertIn("Misc", self.folder_names().values())
+
+
+class Restore(Sandbox):
+    def backup(self, items, folders=None):
+        """A backup of these items, written by hand."""
+        with open(self.path("saved.json"), "w") as f:
+            json.dump({"bwtidy_backup": 2, "folders": folders or {},
+                       "items": {it["id"]: it for it in items}}, f)
+        os.chmod(self.path("saved.json"), 0o600)
+
+    def test_each_item_says_how_it_comes_back(self):
+        steam, router, mail = (self.by_name()[n] for n in ("Steam", "Router admin",
+                                                            "Personal mail"))
+        gone = {**steam, "id": "gone", "name": "A name that is much longer than thirty letters",
+                "deletedDate": "2026-01-01T00:00:00.000Z"}
+        self.backup([steam, router, gone])
+
+        def change(state):
+            state["items"][6].update(name="Not Steam")
+            state["items"][7].update(name="Not a router", deletedDate="2026-01-01T00:00:00.000Z")
+        self.edit_vault(change)
+        out = self.bwtidy("restore", "saved.json", "--yes")
+        self.assertEqual(out, "\n".join([
+            "Restoring 3 items from saved.json:",
+            "  Steam                                   overwrite in place",
+            "  Router admin                            out of the trash, then overwrite",
+            "  A name that is much longer than thirty  create again", "",
+            "Each item goes back to exactly what the backup holds.",
+            "Changes made to these items since then are lost.",
+            "Restored 2 in place, created 1 again.",
+            "Items created again have new ids and identical contents.", ""]))
+        items = self.by_name()
+        self.assertEqual(items["Steam"]["id"], steam["id"])
+        self.assertEqual(items["Router admin"]["id"], router["id"])
+        self.assertEqual(items["Personal mail"], mail)
+        again = items[gone["name"]]
+        self.assertNotEqual(again["id"], "gone")
+        self.assertEqual(again["login"], steam["login"])
+        # What only the server may set was not sent.
+        self.assertNotIn("creationDate", again)
+        self.assertEqual(self.writes(), [
+            ["edit", "item", steam["id"], "--nointeraction"],
+            ["restore", "item", router["id"], "--nointeraction"],
+            ["edit", "item", router["id"], "--nointeraction"],
+            ["create", "item", "--nointeraction"]])
+        self.assertEqual(self.bw_calls()[-1], ["sync", "--nointeraction"])
+
+    def test_a_folder_is_found_by_its_id_then_its_name_then_made_again(self):
+        steam, forum, mail, wifi = (self.by_name()[n] for n in ("Steam", "Old Forum",
+                                                                "Personal mail", "Wi-Fi"))
+        email = mail["folderId"]
+        self.backup([mail, {**steam, "folderId": "old-1"}, {**forum, "folderId": "old-1"},
+                     {**wifi, "folderId": "old-2"},
+                     {**self.by_name()["Reddit"], "folderId": "never named"}],
+                    {"old-1": "Games", "old-2": "Email"})
+        self.bwtidy("restore", "saved.json", "--yes")
+        items, names = self.by_name(), self.folder_names()
+        self.assertEqual({n: names.get(items[n]["folderId"]) for n in
+                          ("Personal mail", "Steam", "Old Forum", "Wi-Fi", "Reddit")},
+                         {"Personal mail": "Email", "Steam": "Games", "Old Forum": "Games",
+                          "Wi-Fi": "Email", "Reddit": None})
+        self.assertEqual(items["Personal mail"]["folderId"], email)
+        self.assertEqual(sorted(names.values()), ["Email", "Financial", "Games", "Misc"])
+
+    def test_a_restore_that_stops_says_how_far_it_came(self):
+        steam, reddit = self.by_name()["Steam"], self.by_name()["Reddit"]
+        self.backup([steam, *({**steam, "id": f"gone-{n}"} for n in range(3)), reddit])
+        env = dict(self.env, BW_FAKE_FAIL=f"edit item {reddit['id']}")
+        out = self.bwtidy("restore", "saved.json", "--yes", ok=False, env=env)
+        self.assertTrue(out.endswith("bw edit item failed: Something went wrong.\n"
+                                     "Stopped after 4 of 5. The backup is untouched; "
+                                     "run the command again.\n"), out)
+        self.assertEqual(len(self.live()), 19)
+        # Stopped a second time, it counts only what was left to do.
+        out = self.bwtidy("restore", "saved.json", "--yes", ok=False, env=env)
+        self.assertIn("\nStopped after 1 of 2. ", out)
+        # Run again, it finishes the job and does not create the same three twice.
+        out = self.bwtidy("restore", "saved.json", "--yes")
+        self.assertEqual(out.count("  already created again\n"), 3)
+        self.assertIn("\nRestored 2 in place, created 0 again.\n", out)
+        self.assertEqual(len(self.live()), 19)
+
+    def test_only_a_copy_that_an_earlier_restore_made_counts_as_already_there(self):
+        steam = self.by_name()["Steam"]
+        # Steam itself is in the backup, so it is not the copy of "gone" that was made before.
+        self.backup([steam, {**steam, "id": "gone", "folderId": "elsewhere"}])
+        self.assertIn("created 1 again", self.bwtidy("restore", "saved.json", "--yes"))
+        self.assertIn("created 0 again", self.bwtidy("restore", "saved.json", "--yes"))
+        self.backup([steam, *({**steam, "id": i} for i in ("gone", "gone-2"))])
+        self.assertIn("created 1 again", self.bwtidy("restore", "saved.json", "--yes"))
+        # One copy that was changed since is a different entry.
+        self.edit_vault(lambda s: s["items"][-1].update(notes="changed since"))
+        self.assertIn("created 1 again", self.bwtidy("restore", "saved.json", "--yes"))
+        # An item in the trash comes out of it, whatever else looks like it.
+        self.edit_vault(lambda s: s["items"].append(
+            {**steam, "id": "binned", "deletedDate": "2026-01-01T00:00:00.000Z"}))
+        self.backup([{**steam, "id": "binned"}])
+        self.assertIn("Restored 1 in place, created 0 again.",
+                      self.bwtidy("restore", "saved.json", "--yes"))
+
+    def test_the_question(self):
+        self.backup([self.by_name()["Steam"]])
+        out = self.at_terminal("restore", "saved.json", answer="no")
+        self.assertIn("Restoring 1 item from saved.json:\n", out)
+        self.assertIn("\nRestore 1 item? Type yes to continue: Stopped.", out)
+        self.assertEqual(self.writes(), [])
+        out = self.bwtidy("restore", "saved.json", "--yes")
+        self.assertTrue(out.endswith("Restored 1 in place, created 0 again.\n"), out)
 
 
 class Clean(Sandbox):
