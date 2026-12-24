@@ -3,12 +3,18 @@ The reports on an export file, with no `bw` at all. The fixtures in
 tests/fixtures are invented and built to the shapes Bitwarden documents; they
 are not exports of anyone's vault.
 """
+import contextlib
+import io
+import json
 import os
 import shutil
+import tempfile
 import unittest
 import zipfile
 
 from helpers import Sandbox, fixture
+
+from bwtidy import export
 
 
 class Exports(Sandbox):
@@ -117,6 +123,113 @@ class Exports(Sandbox):
         self.assertIn("1 item(s) have a type this version does not know", out)
         self.assertIn("(no name)", out)
         self.assertIn("2 items scanned, 1 with a password, in 0 folders.", out)
+
+
+class Reading(unittest.TestCase):
+    """What export.load makes of a file, value by value."""
+
+    def setUp(self):
+        folder = tempfile.mkdtemp(prefix="bwtidy-export-")
+        self.addCleanup(shutil.rmtree, folder)
+        self.path = os.path.join(folder, "export.json")
+
+    def load(self, data, mode=0o600):
+        """(what load returned or said on exit, the notes on stderr)."""
+        with open(self.path, "wb") as f:
+            f.write(data if isinstance(data, bytes) else json.dumps(data).encode())
+        os.chmod(self.path, mode)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            try:
+                got = export.load(self.path)
+            except SystemExit as e:
+                got = e.code
+        return got, err.getvalue()
+
+    def test_what_is_missing_is_filled_in_and_nothing_else_changes(self):
+        full = {"id": "1", "type": 1, "name": "Café", "folderId": "f", "collectionIds": ["c"],
+                "login": {"username": "alex", "password": "pw", "totp": None, "extra": 1,
+                          "uris": [{"uri": "https://example.com", "match": 3}]}}
+        (items, folders), notes = self.load({"items": [
+            full, {}, {"type": "2", "collectionIds": "c", "login": "?"},
+            {"type": "card", "name": 7, "id": 7, "login": {"username": 1, "password": 2,
+                                                           "totp": 3, "uris": ["a.example"]}},
+            {"type": 1, "login": {}}]})
+        self.assertEqual(folders, {})
+        self.assertEqual(items, [
+            full,
+            {"id": "export-item-2", "name": "(no name)", "type": 0, "collectionIds": [],
+             "login": None},
+            {"id": "export-item-3", "name": "(no name)", "type": 2, "collectionIds": ["c"],
+             "login": None},
+            {"id": "7", "name": "7", "type": 0, "collectionIds": [],
+             "login": {"username": "1", "password": "2", "totp": "3",
+                       "uris": [{"uri": "a.example"}]}},
+            {"id": "export-item-5", "name": "(no name)", "type": 1, "collectionIds": [],
+             "login": {"uris": []}}])
+        self.assertEqual(notes, "note: 2 item(s) have a type this version does not know. "
+                                "They are counted and listed by name only.\n")
+
+    def test_a_deleted_item_is_left_out_and_the_next_one_is_read(self):
+        (items, _), notes = self.load({"items": [{"type": 1, "deletedDate": "2026-01-01"},
+                                                 {"type": 5, "name": "key"}]})
+        self.assertEqual([(i["id"], i["name"]) for i in items], [("export-item-2", "key")])
+        self.assertEqual(notes, "")
+
+    def test_folders_and_collections(self):
+        named = [{"id": "f1", "name": "Work"}, {"id": "f2", "name": ""}, {"name": "No id"}, "odd"]
+        (_, folders), _ = self.load({"items": [], "folders": named})
+        self.assertEqual(folders, {"f1": "Work", "f2": "(no name)"})
+        (items, folders), _ = self.load({
+            "collections": [{"id": "c1", "name": "Team"}, {"id": "c2"}, "odd"],
+            "folders": named, "items": [
+                {"type": 1, "collectionIds": ["gone", "c2", "c1"]},
+                {"type": 1, "collectionIds": ["c1"], "folderId": "f1"},
+                {"type": 1, "collectionIds": ["gone"]}]})
+        self.assertEqual(folders, {"c1": "Team", "c2": "(no name)", "f1": "Work",
+                                   "f2": "(no name)"})
+        self.assertEqual([i["folderId"] for i in items], ["c2", "f1", None])
+
+    def test_the_byte_order_mark_some_editors_add_is_ignored(self):
+        self.assertEqual(self.load(b"\xef\xbb\xbf" + b'{"items": []}'), (([], {}), ""))
+
+    def test_the_whole_message_for_what_is_not_read(self):
+        csv = "folder,favorite,login_username,login_password\nx,,alex,hunter2\n"
+        for data, want in (
+                (b"PK\x03\x04", "{} is a .zip export. Unzip it and pass the data.json inside."),
+                (csv.encode(), "{} is a .csv export. bwtidy reads the .json export, which also "
+                               "carries cards, identities, SSH keys and the dates.\n"
+                               "Export again and choose the format .json."),
+                (b"", "{} is not JSON, so it is not a Bitwarden .json export."),
+                (b"\xff\xfe login", "{} is not JSON, so it is not a Bitwarden .json export."),
+                (b"first line\nlogin_password", "{} is not JSON, so it is not a Bitwarden .json "
+                                                "export."),
+                (["PK"], "{} is JSON but not a Bitwarden export (expected an object)."),
+                ({"encrypted": True, "passwordProtected": True},
+                 "{} is an encrypted export (password protected). bwtidy cannot read it.\n"
+                 "Export again as plain .json, or use the bw client instead of a file."),
+                ({"encrypted": True},
+                 "{} is an encrypted export (account restricted). bwtidy cannot read it.\n"
+                 "Export again as plain .json, or use the bw client instead of a file."),
+                ({"items": {}},
+                 '{} has no "items" list, so it is not a Bitwarden .json export.'),
+                ({"items": [{}, 3]}, "{}: item 2 is not an object.")):
+            self.assertEqual(self.load(data), (want.format(self.path), ""), data)
+        os.remove(self.path)
+        with self.assertRaises(SystemExit) as stop:
+            export.load(self.path)
+        self.assertEqual(stop.exception.code,
+                         f"Cannot read {self.path}: No such file or directory")
+
+    def test_a_vault_in_clear_text_that_others_can_read_gets_a_warning(self):
+        said = (f"note: {self.path} can be read by other users (mode {{}}) and holds your vault "
+                f"in clear text.\n      Run: chmod 600 {self.path}   and delete it when you are "
+                "done.\n")
+        for mode in (0o640, 0o604, 0o601):
+            self.assertEqual(self.load({"items": []}, mode), (([], {}), said.format(f"{mode:o}")))
+        got, notes = self.load(b"login_password\nhunter2", 0o644)       # a .csv is clear text too
+        self.assertIn("is a .csv export", got)
+        self.assertEqual(notes, said.format("644"))
 
 
 if __name__ == "__main__":
