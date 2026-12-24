@@ -109,11 +109,13 @@ With `BWTIDY_TESTS_IN_PROCESS=1` the same suites call the command line inside th
 make mutation
 ```
 
-changes bwtidy one small step at a time and counts the changes the tests catch. It is not part of `make verify`. The tool goes into `.venv-mutation/`, so this step needs a network the first time, and nothing is added to your Python. `make mutation MUTFLAGS=--max-children=3` limits it to three processes. [docs/mutation-testing.md](docs/mutation-testing.md) has the score and the reason for every change that is not caught. Run it after a change to a rule: a new survivor in `mutants/report.txt` is a line no test depends on.
+changes bwtidy one small step at a time and counts the changes the tests catch. It is not part of `make verify`. The tool goes into `.venv-mutation/`, so this step needs a network the first time, and nothing is added to your Python. `make mutation MUTFLAGS=--max-children=3` limits it to three processes. [docs/mutation-testing.md](docs/mutation-testing.md) has the score and the reason for every change that is not caught. Run it after a change to a rule: a new survivor in `.mutation/tree/mutants/report.txt` is a line no test depends on.
+
+**A changed step can delete files.** The run executes code that nobody has read, with your rights. So it happens in a sandbox, [scripts/mutation-sandbox.sh](scripts/mutation-sandbox.sh): the file system is read-only, `/tmp` and every home folder are private and empty, there is no network, and the one folder it can change is a copy of the clone in `.mutation/tree/`. That needs Linux with bubblewrap installed. Where there is no sandbox, macOS included, `make mutation` refuses to start; run the `mutation` workflow in your fork instead. Do not run mutmut without the sandbox.
 
 ## What CI runs
 
-[ci.yml](.github/workflows/ci.yml) runs on every push and pull request: `make compile` and `make test` on Ubuntu with Python 3.11 and 3.15 and on macOS with Python 3.15, and `make lint` once. [mutation.yml](.github/workflows/mutation.yml) runs `make mutation` once a week and on request, and fails if the score falls under the floor in the `Makefile`.
+[ci.yml](.github/workflows/ci.yml) runs on every push and pull request: `make compile` and `make test` on Ubuntu with Python 3.11 and 3.15 and on macOS with Python 3.15, and `make lint` and `make sandbox` once. [mutation.yml](.github/workflows/mutation.yml) runs `make mutation` once a week and on request, and fails if the score falls under the floor in the `Makefile`.
 
 ## Before a change is merged
 

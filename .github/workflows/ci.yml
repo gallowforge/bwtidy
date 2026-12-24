@@ -44,3 +44,9 @@ jobs:
         run: |
           python -m pip install ruff==0.17.8
           make lint
+
+      - name: a changed step of the mutation run cannot get out of its sandbox
+        run: |
+          command -v bwrap || (sudo apt-get update && sudo apt-get install -y bubblewrap)
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          make sandbox
