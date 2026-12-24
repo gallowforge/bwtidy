@@ -24,7 +24,8 @@ class OneEntryPoint(Sandbox):
         with open(os.path.join(ROOT, "pyproject.toml"), "rb") as f:
             self.assertEqual(tomllib.load(f)["project"]["version"], bwtidy.__version__)
         with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
-            newest = next(line for line in f if line.startswith("## "))
+            newest = next(line for line in f
+                          if line.startswith("## ") and line != "## [Unreleased]\n")
         self.assertIn(f"[{bwtidy.__version__}]", newest)
 
     def test_runs_as_a_module(self):

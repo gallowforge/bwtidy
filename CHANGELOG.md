@@ -4,6 +4,50 @@ All notable changes to bwtidy are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- An error from `bw` that quotes the session key could still print part of it:
+  the message was cut to 200 characters before the key was taken out. The key
+  is now taken out first.
+
+### Added
+
+- 170 tests, among them one pass through every command that is compared word
+  for word.
+
+### Changed
+
+- `merge` and `dead` now match `decommissioned` in the same way: against the
+  entry's name and its hosts, in any letter case. An entry that `dead` does not
+  list for that reason is no longer trashed by `merge`.
+- `final` leaves an entry with a passkey as a login, because a note cannot hold
+  one, and says so.
+
+### Fixed
+
+- `merge` trashed an entry for one address on a domain in `dead_domains` even if
+  it also had an address that is not on the list. Every website of the entry must
+  now be on a listed domain. Listed domains match in any letter case.
+- `merge` matched `decommissioned` against the whole saved URL, path and query
+  included, and an empty key matched every entry. A key written with a capital
+  letter matched nothing.
+- `final` lost the TOTP seed and the website addresses of a login it converted
+  to a secure note. They are now written into the note.
+- `final` stopped half-way with an error if `add_url` named an item that is not
+  a login. Such an item is now left alone.
+- `restore`, run again after an interruption, created the items it had already
+  created a second time.
+- `rename plan` never finished if two entries of one site had the same name of
+  40 characters or more and nothing else to tell them apart.
+- `dead --dns` ignored `dns_false_positives`.
+- Two Home Assistant Cloud addresses under `ui.nabu.casa` were sometimes read as
+  one site and sometimes as two, from one run to the next.
+- `polish` listed entries under "different password" although their passwords
+  were the same, and said that no data was lost when there was no backup to
+  check.
+
 ## [1.1.0] - 2026-12-24
 
 ### Security
@@ -110,5 +154,6 @@ the `bw` client and tidy it step by step.
 - A backup before every change, and an invented sample vault with a stand-in
   `bw` for the tests.
 
+[Unreleased]: https://github.com/gallowforge/bwtidy/compare/v1.1.0...main
 [1.1.0]: https://github.com/gallowforge/bwtidy/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/gallowforge/bwtidy/releases/tag/v1.0.0

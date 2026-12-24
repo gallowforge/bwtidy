@@ -239,7 +239,7 @@ Any server that speaks the OpenAI chat API with JSON-schema output will do.
 | `BWTIDY_MODEL_URL` | Where the server listens | `http://localhost:1234/v1`, LM Studio's default |
 | `BWTIDY_MODEL` | Which model to use | The only one loaded. With several, bwtidy lists them and stops until you name one |
 
-Ollama listens on `http://localhost:11434/v1` and llama.cpp's server on `http://localhost:8080/v1`. A model's answer is never applied directly: it is checked against the list of allowed folders, an item the model skipped keeps its place, names are made unique and trimmed by fixed rules, and the result is a plan you read first.
+Ollama listens on `http://localhost:11434/v1` and llama.cpp's server on `http://localhost:8080/v1`. A model's answer is never applied directly: it is checked against the list of allowed folders, an item the model leaves out goes to Uncategorized, names are made unique and trimmed by fixed rules, and the result is a plan you read first.
 
 ## Configuration
 
@@ -249,12 +249,12 @@ Facts about your vault live in `./bwtidy.json`, or in the file `BWTIDY_CONFIG` p
 | --- | --- |
 | `critical_folders` | Folders whose logins `audit` expects to have a second factor. Default: Financial, Email, Infrastructure, Government & Utilities |
 | `folders` | The folders `folders plan` may sort into. Default: a built-in list of sixteen |
-| `decommissioned` | Part of a name or host, and why that service is gone. `dead` lists the matches, `merge` trashes them |
-| `dead_domains` | Domains you have confirmed dead. The only domains `merge` will trash |
+| `decommissioned` | Part of a name or host, in any letter case, and why that service is gone. `dead` lists the matches, `merge` trashes them |
+| `dead_domains` | Domains you have confirmed dead. The only domains `merge` will trash. An entry that also has a website on another domain is kept |
 | `dns_false_positives` | Domains whose lookup fails although the service is alive |
 | `private_host` | The suffix of your private host names and the ports still served there. Entries on other ports are listed by `dead` |
 | `add_url` | Item name and the URL to add when the login has none |
-| `to_note` | Names of items that are not website logins, to convert to secure notes |
+| `to_note` | Names of items that are not website logins, to convert to secure notes. The username, password, TOTP seed and URLs are written into the note. An entry with a passkey is left as it is |
 
 ## How it is tested
 
@@ -263,13 +263,19 @@ The tests run the real command line in subprocesses against a stand-in `bw` ([`t
 | Suite | Tests | What it covers | Command |
 | --- | --- | --- | --- |
 | `tests/test_reports.py` | 20 | Each check of `audit`, `dupes` and `dead` on the sample vault, and the config file | `python3 -m unittest discover -s tests -p test_reports.py` |
-| `tests/test_changes.py` | 22 | Plan, dry run, apply and undo for `folders`, `rename`, `merge`, `final`, `restore` and `clean` | `python3 -m unittest discover -s tests -p test_changes.py` |
+| `tests/test_changes.py` | 30 | Plan, dry run, apply and undo for `folders`, `rename`, `merge`, `final`, `restore` and `clean` | `python3 -m unittest discover -s tests -p test_changes.py` |
 | `tests/test_safety.py` | 42 | Session key and item data never on a command line, in output or in a plan; file modes and links; refusals for a locked vault, no session, a changed or deleted item, an edited plan, no terminal; the model's limits; no network use; organisation items | `python3 -m unittest discover -s tests -p test_safety.py` |
-| `tests/test_exports.py` | 9 | Individual and organisation exports with every item type; clear messages for encrypted, `.csv` and `.zip` files | `python3 -m unittest discover -s tests -p test_exports.py` |
+| `tests/test_exports.py` | 15 | Individual and organisation exports with every item type; clear messages for encrypted, `.csv` and `.zip` files | `python3 -m unittest discover -s tests -p test_exports.py` |
 | `tests/test_cli.py` | 13 | The one entry point, the 1.0 names, backups written by 1.0, and `--demo` | `python3 -m unittest discover -s tests -p test_cli.py` |
 | `tests/test_units.py` | 24 | Domain and URL handling, matching, naming rules and private file writing | `python3 -m unittest discover -s tests -p test_units.py` |
+| `tests/test_decisions.py` | 64 | The exact result of every rule: what is weak, stale, dead or a duplicate, which entry survives a merge, what a name becomes | `python3 -m unittest discover -s tests -p test_decisions.py` |
+| `tests/test_details.py` | 35 | Boundaries, the wording of refusals, and long lists | `python3 -m unittest discover -s tests -p test_details.py` |
+| `tests/test_plans.py` | 14 | Every field of every plan file, what the model is asked, and the DNS steps with an invented resolver | `python3 -m unittest discover -s tests -p test_plans.py` |
+| `tests/test_files.py` | 32 | Plans, backups and `clean` on disk: permissions, names, refusals, and the question before a change | `python3 -m unittest discover -s tests -p test_files.py` |
+| `tests/test_client.py` | 7 | How `bw` is called, and what is shown when it fails | `python3 -m unittest discover -s tests -p test_client.py` |
+| `tests/test_transcript.py` | 4 | One pass through every command, compared word for word | `python3 -m unittest discover -s tests -p test_transcript.py` |
 
-One command runs all 130 tests, byte-compiles every file and runs the linter, which is everything CI runs:
+One command runs all 300 tests, byte-compiles every file and runs the linter, which is everything CI runs:
 
 ```console
 $ make verify
