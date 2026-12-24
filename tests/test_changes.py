@@ -188,6 +188,13 @@ class Merge(Sandbox):
         self.bwtidy("restore", "--yes")
         self.assertEqual(before, self.snapshot())
 
+    def test_a_merge_of_one_entry_that_stops_counts_in_the_singular(self):
+        self.edit_vault(lambda s: s.update(items=s["items"][:2]))
+        self.bwtidy("merge", "plan")
+        out = self.bwtidy("merge", "apply", "--yes", ok=False,
+                          env=dict(self.env, BW_FAKE_FAIL="delete item"))
+        self.assertIn("\nStopped with 0 of 1 entry trashed. Undo with: ", out)
+
     def test_old_restore_spelling_still_works(self):
         before = self.snapshot()
         self.bwtidy("merge", "plan")

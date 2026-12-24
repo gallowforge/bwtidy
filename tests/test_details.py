@@ -214,6 +214,7 @@ class Names(unittest.TestCase):
 
     def test_a_cut_ends_with_a_whole_word_and_a_closed_bracket(self):
         for text, room, want in (("Shop", 4, "Shop"), ("Shops", 4, ""), ("My Shop", 6, "My"),
+                                 ("Shopping", 5, ""), ("FedEX north", 6, "FedEX"),
                                  ("My Shop", 2, "My"), ("My Shop", 3, "My"),
                                  ("Shop (UK) north", 12, "Shop (UK)"),
                                  ("Shop (UK north)", 11, "Shop"),

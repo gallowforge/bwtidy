@@ -263,7 +263,7 @@ The tests run the real command line in subprocesses against a stand-in `bw` ([`t
 | Suite | Tests | What it covers | Command |
 | --- | --- | --- | --- |
 | `tests/test_reports.py` | 20 | Each check of `audit`, `dupes` and `dead` on the sample vault, and the config file | `python3 -m unittest discover -s tests -p test_reports.py` |
-| `tests/test_changes.py` | 37 | Plan, dry run, apply and undo for `folders`, `rename`, `merge`, `final`, `restore` and `clean` | `python3 -m unittest discover -s tests -p test_changes.py` |
+| `tests/test_changes.py` | 38 | Plan, dry run, apply and undo for `folders`, `rename`, `merge`, `final`, `restore` and `clean` | `python3 -m unittest discover -s tests -p test_changes.py` |
 | `tests/test_safety.py` | 42 | Session key and item data never on a command line, in output or in a plan; file modes and links; refusals for a locked vault, no session, a changed or deleted item, an edited plan, no terminal; the model's limits; no network use; organisation items | `python3 -m unittest discover -s tests -p test_safety.py` |
 | `tests/test_exports.py` | 15 | Individual and organisation exports with every item type; clear messages for encrypted, `.csv` and `.zip` files | `python3 -m unittest discover -s tests -p test_exports.py` |
 | `tests/test_cli.py` | 13 | The one entry point, the 1.0 names, backups written by 1.0, and `--demo` | `python3 -m unittest discover -s tests -p test_cli.py` |
@@ -275,7 +275,7 @@ The tests run the real command line in subprocesses against a stand-in `bw` ([`t
 | `tests/test_client.py` | 7 | How `bw` is called, and what is shown when it fails | `python3 -m unittest discover -s tests -p test_client.py` |
 | `tests/test_transcript.py` | 5 | One pass through every command, compared word for word | `python3 -m unittest discover -s tests -p test_transcript.py` |
 
-One command runs all 311 tests, byte-compiles every file and runs the linter, which is everything CI runs:
+One command runs all 312 tests, byte-compiles every file and runs the linter, which is everything CI runs:
 
 ```console
 $ make verify
