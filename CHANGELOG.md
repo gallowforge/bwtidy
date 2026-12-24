@@ -6,9 +6,19 @@ All notable changes to bwtidy are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-24
+
 ### Security
 
-- **`make mutation` runs only in a sandbox.** It runs the code with one step changed at a time, and nothing kept a changed step from deleting or overwriting files outside the tests. No such change is known in this project; in another one, Verbatim, a run deleted everything its user had in `/tmp`. The run now sees a read-only file system, a private `/tmp` and home folder and no network, and can change only a copy of the clone. It needs Linux with bubblewrap. Without a sandbox, on macOS included, it refuses to start and says why.
+- **`make mutation` runs only in a sandbox.** This concerns only people who run
+  `make mutation` in a clone; using bwtidy was never affected. That command runs
+  the tests against the code with one step changed at a time, and in 1.2.0 and
+  1.2.1 nothing kept a changed step from deleting or overwriting files outside
+  the tests. No such change is known in this project; in another one, Verbatim,
+  a run deleted everything its user had in `/tmp`. The run now sees a read-only
+  file system, a private `/tmp` and home folder and no network, and can change
+  only a copy of the clone. It needs Linux with bubblewrap. Without a sandbox,
+  on macOS included, it refuses to start and says why.
 
 ## [1.2.1] - 2026-12-24
 
@@ -192,7 +202,8 @@ the `bw` client and tidy it step by step.
 - A backup before every change, and an invented sample vault with a stand-in
   `bw` for the tests.
 
-[Unreleased]: https://github.com/gallowforge/bwtidy/compare/v1.2.1...main
+[Unreleased]: https://github.com/gallowforge/bwtidy/compare/v1.2.2...main
+[1.2.2]: https://github.com/gallowforge/bwtidy/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/gallowforge/bwtidy/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/gallowforge/bwtidy/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/gallowforge/bwtidy/compare/v1.0.0...v1.1.0

@@ -1,3 +1,3 @@
 """bwtidy: audit and tidy a Bitwarden or Vaultwarden vault on your own machine."""
 
-__version__ = "1.2.1"
+__version__ = "1.2.2"
