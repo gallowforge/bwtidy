@@ -137,6 +137,13 @@ def disambiguator(item, brand, used, port_first=False):
     return ""
 
 
+def numbered(base, n):
+    """The name with a number, at most MAXLEN long. The name gives way, never the
+    number, or two entries with one long name could not be told apart."""
+    tail = f" ({n})"
+    return base[:MAXLEN - len(tail)].rstrip() + tail
+
+
 def build_plan(items, proposed):
     """items + the model's proposals -> [{id, from, to, brand}], with names
     unique inside every brand. Pure."""
@@ -150,10 +157,10 @@ def build_plan(items, proposed):
             base = new = sane(proposed.get(it["id"])) or tidy(it["name"])
             if new.lower() in used:
                 d = disambiguator(it, brand, used, port_first)
-                new = (f"{base} ({d})" if d else f"{base} ({len(used) + 1})")[:MAXLEN]
+                new = f"{base} ({d})"[:MAXLEN] if d else numbered(base, len(used) + 1)
             n = 2
             while new.lower() in used:
-                new = f"{base} ({n})"[:MAXLEN]
+                new = numbered(base, n)
                 n += 1
             used.add(new.lower())
             if new != it["name"]:
