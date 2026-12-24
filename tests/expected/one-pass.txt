@@ -1,0 +1,351 @@
+$ bwtidy audit
+REUSED PASSWORDS (3 passwords shared across 6 entries)
+  group 1  github.com
+           GitHub (copy)
+  group 2  PayPal                        Financial               critical account
+           Old Forum
+  group 3  Amazon
+           Reddit
+
+WEAK PASSWORDS (5): under 12 characters, or two character classes or fewer
+   8 chars, 2 classes  PayPal                        Financial
+   8 chars, 2 classes  Old Forum
+  11 chars, 4 classes  Amazon
+  11 chars, 4 classes  Reddit
+  19 chars, 2 classes  Laptop recovery key
+
+NO SECOND FACTOR ON A CRITICAL ACCOUNT (2)
+  Personal mail                 Email
+  PayPal                        Financial
+
+NO WEBSITE SET, AUTOFILL CANNOT WORK (2)
+  Laptop recovery key
+  Corner Shop
+
+NOT CHANGED IN 3+ YEARS (1)
+  2019-03-02  Old Forum
+
+16 items scanned, 15 with a password, in 3 folders.
+13 flagged. Nothing was changed, and no password was printed.
+
+$ bwtidy dupes
+SAME SITE, SAME USER, SAME PASSWORD: one account saved more than once (1)
+  github.com  [alex@example.com]
+    github.com                          github.com/login
+    GitHub (copy)                       github.com
+
+SAME SITE, SAME USER, DIFFERENT PASSWORD: check before touching (1)
+  amazon.com  [alex@example.com]
+    Amazon                              www.amazon.com
+    Amazon (old)                        amazon.com/ap/signin
+
+15 logins scanned. 2 entries would go if every group were collapsed.
+Nothing was changed. `bwtidy merge plan` proposes the safe merges.
+
+$ bwtidy dead
+16 items, 5 flagged, written to cleanup.md
+
+  A    1  Exact duplicates: same site, same login, same password
+  C    2  Services you have moved off
+  D    1  Untouched for 3+ years
+  E    1  Local addresses: check these are still real machines
+
+No DNS check was made. Add --dns to also test for dead domains.
+
+Nothing was deleted. Open cleanup.md and work through it in the app.
+
+--- cleanup.md
+# Vault cleanup checklist
+
+16 items scanned, 5 flagged. Generated <time> UTC.
+
+Nothing has been deleted. Work from the top: tier A is the most certain.
+
+## A. Exact duplicates: same site, same login, same password (1)
+
+*Safe to delete the listed copy. The original stays.*
+
+- [ ] **GitHub (copy)**: exact duplicate of "github.com"  
+      `github.com`, no folder
+
+## C. Services you have moved off (2)
+
+*Matched `decommissioned` or the private-host ports in bwtidy.json. Skip anything still in use.*
+
+- [ ] **NAS (old port)**: port 8447 is no longer served on home.arpa  
+      `nas.home.arpa:8447`, no folder
+- [ ] **Old Webhost**: moved to a new hosting provider  
+      `panel.old-webhost.example`, no folder
+
+## D. Untouched for 3+ years (1)
+
+*Age alone proves nothing. Skim for accounts you have really abandoned.*
+
+- [ ] **Old Forum**: not changed since 2019-03-02  
+      `forum.example.org`, no folder
+
+## E. Local addresses: check these are still real machines (1)
+
+*Not necessarily dead, only unreachable from anywhere else.*
+
+- [ ] **Router admin**: local address, only valid on that network  
+      `10.0.0.1`, no folder
+
+## Not flagged
+
+11 entries showed no evidence of being dead. That does not mean you want them, only that no tool can tell.
+
+$ bwtidy folders plan
+model: stand-in-keyword-rules
+items: 16
+  classifying 1-16 of 16
+
+14 of 16 items would move:
+     4  Shopping
+     3  Infrastructure
+     2  Development
+     2  Social
+     2  Uncategorized
+     1  Gaming
+
+Nothing was changed. Read plan.json, then: bwtidy folders apply --dry-run
+
+$ bwtidy folders apply --dry-run
+  create folder: Development
+  create folder: Gaming
+  create folder: Infrastructure
+  create folder: Shopping
+  create folder: Social
+  create folder: Uncategorized
+  github.com                              (none) -> Development
+  GitHub (copy)                           (none) -> Development
+  Amazon                                  (none) -> Shopping
+  Reddit                                  (none) -> Social
+  Amazon (old)                            (none) -> Shopping
+  Steam                                   (none) -> Gaming
+  Router admin                            (none) -> Infrastructure
+  Old Forum                               (none) -> Social
+  Old Webhost                             (none) -> Infrastructure
+  NAS (old port)                          (none) -> Infrastructure
+  Laptop recovery key                     (none) -> Uncategorized
+  Corner Shop                             (none) -> Shopping
+  Shut Down Store                         (none) -> Shopping
+  Wi-Fi                                   (none) -> Uncategorized
+
+14 items to move, 6 folders to create.
+
+Dry run: nothing was changed.
+
+$ bwtidy folders apply --yes
+  create folder: Development
+  create folder: Gaming
+  create folder: Infrastructure
+  create folder: Shopping
+  create folder: Social
+  create folder: Uncategorized
+  github.com                              (none) -> Development
+  GitHub (copy)                           (none) -> Development
+  Amazon                                  (none) -> Shopping
+  Reddit                                  (none) -> Social
+  Amazon (old)                            (none) -> Shopping
+  Steam                                   (none) -> Gaming
+  Router admin                            (none) -> Infrastructure
+  Old Forum                               (none) -> Social
+  Old Webhost                             (none) -> Infrastructure
+  NAS (old port)                          (none) -> Infrastructure
+  Laptop recovery key                     (none) -> Uncategorized
+  Corner Shop                             (none) -> Shopping
+  Shut Down Store                         (none) -> Shopping
+  Wi-Fi                                   (none) -> Uncategorized
+
+14 items to move, 6 folders to create.
+Backed up 14 items to backups/backup-folders-<stamp>.json
+Moved 14 items. Now run: bwtidy folders verify
+
+$ bwtidy folders verify
+PASS: all 16 items present, every credential byte-identical.
+
+$ bwtidy folders revert --yes
+  github.com                              Development -> (none)
+  GitHub (copy)                           Development -> (none)
+  Amazon                                  Shopping -> (none)
+  Reddit                                  Social -> (none)
+  Amazon (old)                            Shopping -> (none)
+  Steam                                   Gaming -> (none)
+  Router admin                            Infrastructure -> (none)
+  Old Forum                               Social -> (none)
+  Old Webhost                             Infrastructure -> (none)
+  NAS (old port)                          Infrastructure -> (none)
+  Laptop recovery key                     Uncategorized -> (none)
+  Corner Shop                             Shopping -> (none)
+  Shut Down Store                         Shopping -> (none)
+  Wi-Fi                                   Uncategorized -> (none)
+
+14 items to move back.
+Moved 14 items back. Folders that apply created are left in place.
+
+$ bwtidy rename plan
+16 items in 14 brand groups.
+  batch 1 of 1: 16 entries
+
+3 of 16 items would be renamed:
+  Amazon (old)                           -> Amazon (alex)
+  github.com                             -> GitHub
+  GitHub (copy)                          -> GitHub (alex)
+
+Nothing was changed. Edit rename_plan.json if you disagree.
+Then: bwtidy rename apply --dry-run
+
+$ bwtidy fix --dry-run
+3 renames in the plan, 0 malformed. 0 repaired, 3 renames in the new plan.
+
+Dry run: the plan file was not rewritten.
+
+$ bwtidy fix
+3 renames in the plan, 0 malformed. 0 repaired, 3 renames in the new plan.
+
+Rewrote rename_plan.json. The vault was not touched. Next: bwtidy rename apply --dry-run
+
+$ bwtidy rename apply --yes
+  github.com                             -> GitHub
+  GitHub (copy)                          -> GitHub (alex)
+  Amazon (old)                           -> Amazon (alex)
+
+3 items to rename. Only the name field is written.
+Backed up 3 items to backups/backup-rename-<stamp>.json
+Renamed 3 items. Undo with: bwtidy rename revert
+
+$ bwtidy rename revert --yes
+  GitHub                                 -> github.com
+  GitHub (alex)                          -> GitHub (copy)
+  Amazon (alex)                          -> Amazon (old)
+
+3 names to put back.
+Put 3 names back.
+
+$ bwtidy merge plan
+MERGE (1 group, 1 copy to the trash)
+  github.com keeps 2 URLs
+    takes over and trashes: GitHub (copy)
+
+MOVE TO THE TRASH (2)
+  Old Webhost                             moved to a new hosting provider
+  Shut Down Store                         shut-down-store.example is listed in dead_domains
+
+16 items now, 13 after apply.
+Nothing was changed. Read merge_plan.json, then: bwtidy merge apply --dry-run
+
+$ bwtidy merge apply --dry-run
+MERGE (1 group, 1 copy to the trash)
+  github.com keeps 2 URLs
+    takes over and trashes: GitHub (copy)
+
+MOVE TO THE TRASH (2)
+  Old Webhost                             moved to a new hosting provider
+  Shut Down Store                         shut-down-store.example is listed in dead_domains
+
+1 entry to update, 3 to move to the Bitwarden trash.
+
+Dry run: nothing was changed.
+
+$ bwtidy merge apply --yes
+MERGE (1 group, 1 copy to the trash)
+  github.com keeps 2 URLs
+    takes over and trashes: GitHub (copy)
+
+MOVE TO THE TRASH (2)
+  Old Webhost                             moved to a new hosting provider
+  Shut Down Store                         shut-down-store.example is listed in dead_domains
+
+1 entry to update, 3 to move to the Bitwarden trash.
+Backed up 4 items to backups/backup-merge-<stamp>.json
+1 merged, 3 moved to the trash. Check with: bwtidy polish
+Undo with: bwtidy restore backups/backup-merge-<stamp>.json
+
+$ bwtidy polish
+Live vault: 13 items, 9 folders
+
+MERGE INTEGRITY (against backups/backup-merge-<stamp>.json, 2 items)
+  every URL preserved
+  every TOTP seed preserved
+  every note preserved
+
+DUPLICATE NAMES
+  none
+
+SAME SITE, SAME USER, DIFFERENT PASSWORD
+  Not merged on purpose: two accounts, or one stale copy. You decide.
+  amazon.com [alex@example.com]: Amazon, Amazon (old)
+
+STRUCTURE
+  empty folders: 7  (Misc, Development, Gaming, Infrastructure, Shopping, Social, Uncategorized)
+  items with no folder: 11
+  items still in Uncategorized: 0
+  logins with no URL, so autofill cannot work: 2  (Laptop recovery key, Corner Shop)
+
+NAMES WORTH A SECOND LOOK (1)
+  github.com
+
+No data was lost in the merge. Everything above is cosmetic.
+
+$ bwtidy restore --yes
+Restoring 4 items from backups/backup-merge-<stamp>.json:
+  github.com                              overwrite in place
+  GitHub (copy)                           out of the trash, then overwrite
+  Old Webhost                             out of the trash, then overwrite
+  Shut Down Store                         out of the trash, then overwrite
+
+Each item goes back to exactly what the backup holds.
+Changes made to these items since then are lost.
+Restored 4 in place, created 0 again.
+
+$ bwtidy final plan
+16 items, 0 in Uncategorized.
+
+ADD URL (1)
+  Corner Shop                             shop.example.com
+CONVERT TO SECURE NOTE (1)
+  Laptop recovery key
+DELETE EMPTY FOLDER (7)
+  Misc
+  Development
+  Gaming
+  Infrastructure
+  Shopping
+  Social
+  Uncategorized
+
+LEFT ALONE: same site and user, different password (1)
+  The password's age shows which copy is stale.
+  amazon.com [alex@example.com]
+    Amazon                                  password set 100 days ago
+    Amazon (old)                            password set 100 days ago
+
+Nothing was changed. Read final_plan.json, then: bwtidy final apply --dry-run
+
+$ bwtidy final apply --yes
+ADD URL (1)
+  Corner Shop                             shop.example.com
+CONVERT TO SECURE NOTE (1)
+  Laptop recovery key
+DELETE EMPTY FOLDER (7)
+  Misc
+  Development
+  Gaming
+  Infrastructure
+  Shopping
+  Social
+  Uncategorized
+Backed up 2 items to backups/backup-final-<stamp>.json
+0 moved, 1 URL added, 1 converted, 7 folders deleted.
+Undo the item changes with: bwtidy restore backups/backup-final-<stamp>.json
+
+$ bwtidy restore --yes
+Restoring 2 items from backups/backup-final-<stamp>.json:
+  Laptop recovery key                     overwrite in place
+  Corner Shop                             overwrite in place
+
+Each item goes back to exactly what the backup holds.
+Changes made to these items since then are lost.
+Restored 2 in place, created 0 again.
+

@@ -1,0 +1,110 @@
+$ bwtidy audit
+Second factors were not checked: no folder here is named Email, Financial, Government & Utilities, Infrastructure.
+Name your important folders in bwtidy.json under critical_folders.
+
+1 items scanned, 0 with a password, in 1 folder.
+Nothing flagged. No password was printed.
+
+$ bwtidy dupes
+0 logins scanned. 0 entries would go if every group were collapsed.
+Nothing was changed. `bwtidy merge plan` proposes the safe merges.
+
+$ bwtidy dead
+1 items, 0 flagged, written to cleanup.md
+
+
+No DNS check was made. Add --dns to also test for dead domains.
+
+Nothing was deleted. Open cleanup.md and work through it in the app.
+
+--- cleanup.md
+# Vault cleanup checklist
+
+1 items scanned, 0 flagged. Generated <time> UTC.
+
+Nothing has been deleted. Work from the top: tier A is the most certain.
+
+## Not flagged
+
+1 entries showed no evidence of being dead. That does not mean you want them, only that no tool can tell.
+
+$ bwtidy folders plan
+model: stand-in-keyword-rules
+items: 1
+  classifying 1-1 of 1
+
+0 of 1 items would move:
+
+Nothing was changed. Read plan.json, then: bwtidy folders apply --dry-run
+
+$ bwtidy folders apply --yes
+Nothing to do.
+
+$ bwtidy folders verify
+PASS: all 1 items present, every credential byte-identical.
+
+$ bwtidy folders revert --yes
+
+0 items to move back.
+
+$ bwtidy rename plan
+1 items in 1 brand groups.
+  batch 1 of 1: 1 entries
+
+0 of 1 items would be renamed:
+
+Nothing was changed. Edit rename_plan.json if you disagree.
+Then: bwtidy rename apply --dry-run
+
+$ bwtidy rename apply --yes
+Nothing to rename.
+
+$ bwtidy rename revert --yes
+
+0 names to put back.
+
+$ bwtidy fix
+0 renames in the plan, 0 malformed. 0 repaired, 0 renames in the new plan.
+
+Rewrote rename_plan.json. The vault was not touched. Next: bwtidy rename apply --dry-run
+
+$ bwtidy merge plan
+
+1 items now, 1 after apply.
+Nothing was changed. Read merge_plan.json, then: bwtidy merge apply --dry-run
+
+$ bwtidy merge apply --yes
+Nothing to do.
+
+$ bwtidy polish
+Live vault: 1 items, 1 folders
+
+No merge backup here, so the merge integrity check was skipped.
+
+DUPLICATE NAMES
+  none
+
+SAME SITE, SAME USER, DIFFERENT PASSWORD
+  Not merged on purpose: two accounts, or one stale copy. You decide.
+  none
+
+STRUCTURE
+  empty folders: 0
+  items with no folder: 0
+  items still in Uncategorized: 1
+  logins with no URL, so autofill cannot work: 0
+
+NAMES WORTH A SECOND LOOK (0)
+
+No merge was checked. Everything above is cosmetic.
+
+$ bwtidy final plan
+1 items, 1 in Uncategorized.
+  asking about 1-1 of 1
+
+
+Nothing was changed. Read final_plan.json, then: bwtidy final apply --dry-run
+
+$ bwtidy final apply --yes
+Nothing to do.
+

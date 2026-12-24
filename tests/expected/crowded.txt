@@ -1,0 +1,539 @@
+$ bwtidy audit
+REUSED PASSWORDS (1 password shared across 3 entries)
+  group 1  Shop
+           Shop
+           Shop (2)
+
+NO WEBSITE SET, AUTOFILL CANNOT WORK (23)
+  Device 50
+  Device 51
+  Device 52
+  Device 53
+  Device 54
+  Device 55
+  Device 56
+  Device 57
+  Device 58
+  Device 59
+  Device 60
+  Device 61
+  Broken address 70
+  Broken address 71
+  Broken address 72
+  Broken address 73
+  Broken address 74
+  Broken address 75
+  Broken address 76
+  Broken address 77
+  Broken address 78
+  Broken address 79
+  tennis (old)
+
+NOT CHANGED IN 3+ YEARS (42)
+  2019-01-01  Site 28.com
+  2019-01-02  Site 01.com
+  2019-01-02  Site 29.com
+  2019-01-03  Site 02.com
+  2019-01-03  Site 30.com
+  2019-01-04  Site 03.com
+  2019-01-04  Site 31.com
+  2019-01-05  Site 04.com
+  2019-01-05  Site 32.com
+  2019-01-06  Site 05.com
+  2019-01-06  Site 33.com
+  2019-01-07  Site 06.com
+  2019-01-07  Site 34.com
+  2019-01-08  Site 07.com
+  2019-01-08  Site 35.com
+  2019-01-09  Site 08.com
+  2019-01-09  Site 36.com
+  2019-01-10  Site 09.com
+  2019-01-10  Site 37.com
+  2019-01-11  Site 10.com
+  2019-01-11  Site 38.com
+  2019-01-12  Site 11.com
+  2019-01-12  Site 39.com
+  2019-01-13  Site 12.com
+  2019-01-13  Site 40.com
+  2019-01-14  Site 13.com
+  2019-01-14  Site 41.com
+  2019-01-15  Site 14.com
+  2019-01-15  Site 42.com
+  2019-01-16  Site 15.com
+  2019-01-17  Site 16.com
+  2019-01-18  Site 17.com
+  2019-01-19  Site 18.com
+  2019-01-20  Site 19.com
+  2019-01-21  Site 20.com
+  2019-01-22  Site 21.com
+  2019-01-23  Site 22.com
+  2019-01-24  Site 23.com
+  2019-01-25  Site 24.com
+  2019-01-26  Site 25.com
+
+76 items scanned, 76 with a password, in 3 folders.
+65 flagged. Nothing was changed, and no password was printed.
+
+$ bwtidy dupes
+SAME SITE, SAME USER, SAME PASSWORD: one account saved more than once (1)
+  shop.example  [alex@example.com]
+    Shop                                shop.example, shop.example/0
+    Shop                                www.shop.example/a, shop.example/1
+    Shop (2)                            id.shop.example, shop.example/2
+
+SAME SITE, SAME USER, DIFFERENT PASSWORD: check before touching (1)
+  club.example  [alex@example.com]
+    Club                                club.example
+    Club                                www.club.example
+
+SAME NAME, DIFFERENT OR MISSING SITE: probably related (1)
+  tennis
+    Tennis                              tennis.example
+    tennis (old)                        (no url)
+
+76 logins scanned. 4 entries would go if every group were collapsed.
+Nothing was changed. `bwtidy merge plan` proposes the safe merges.
+
+$ bwtidy dead
+76 items, 42 flagged, written to cleanup.md
+
+  D   42  Untouched for 3+ years
+
+No DNS check was made. Add --dns to also test for dead domains.
+
+Nothing was deleted. Open cleanup.md and work through it in the app.
+
+--- cleanup.md
+# Vault cleanup checklist
+
+76 items scanned, 42 flagged. Generated <time> UTC.
+
+Nothing has been deleted. Work from the top: tier A is the most certain.
+
+## D. Untouched for 3+ years (42)
+
+*Age alone proves nothing. Skim for accounts you have really abandoned.*
+
+- [ ] **Site 01.com**: not changed since 2019-01-02  
+      `site01.example`, no folder
+- [ ] **Site 02.com**: not changed since 2019-01-03  
+      `site02.example`, no folder
+- [ ] **Site 03.com**: not changed since 2019-01-04  
+      `site03.example`, no folder
+- [ ] **Site 04.com**: not changed since 2019-01-05  
+      `site04.example`, no folder
+- [ ] **Site 05.com**: not changed since 2019-01-06  
+      `site05.example`, no folder
+- [ ] **Site 06.com**: not changed since 2019-01-07  
+      `site06.example`, no folder
+- [ ] **Site 07.com**: not changed since 2019-01-08  
+      `site07.example`, no folder
+- [ ] **Site 08.com**: not changed since 2019-01-09  
+      `site08.example`, no folder
+- [ ] **Site 09.com**: not changed since 2019-01-10  
+      `site09.example`, no folder
+- [ ] **Site 10.com**: not changed since 2019-01-11  
+      `site10.example`, no folder
+- [ ] **Site 11.com**: not changed since 2019-01-12  
+      `site11.example`, no folder
+- [ ] **Site 12.com**: not changed since 2019-01-13  
+      `site12.example`, no folder
+- [ ] **Site 13.com**: not changed since 2019-01-14  
+      `site13.example`, no folder
+- [ ] **Site 14.com**: not changed since 2019-01-15  
+      `site14.example`, no folder
+- [ ] **Site 15.com**: not changed since 2019-01-16  
+      `site15.example`, no folder
+- [ ] **Site 16.com**: not changed since 2019-01-17  
+      `site16.example`, no folder
+- [ ] **Site 17.com**: not changed since 2019-01-18  
+      `site17.example`, no folder
+- [ ] **Site 18.com**: not changed since 2019-01-19  
+      `site18.example`, no folder
+- [ ] **Site 19.com**: not changed since 2019-01-20  
+      `site19.example`, no folder
+- [ ] **Site 20.com**: not changed since 2019-01-21  
+      `site20.example`, no folder
+- [ ] **Site 21.com**: not changed since 2019-01-22  
+      `site21.example`, no folder
+- [ ] **Site 22.com**: not changed since 2019-01-23  
+      `site22.example`, no folder
+- [ ] **Site 23.com**: not changed since 2019-01-24  
+      `site23.example`, no folder
+- [ ] **Site 24.com**: not changed since 2019-01-25  
+      `site24.example`, no folder
+- [ ] **Site 25.com**: not changed since 2019-01-26  
+      `site25.example`, no folder
+- [ ] **Site 26.com**: not changed since 2019-01-27  
+      `site26.example`, no folder
+- [ ] **Site 27.com**: not changed since 2019-01-28  
+      `site27.example`, no folder
+- [ ] **Site 28.com**: not changed since 2019-01-01  
+      `site28.example`, no folder
+- [ ] **Site 29.com**: not changed since 2019-01-02  
+      `site29.example`, no folder
+- [ ] **Site 30.com**: not changed since 2019-01-03  
+      `site30.example`, no folder
+- [ ] **Site 31.com**: not changed since 2019-01-04  
+      `site31.example`, no folder
+- [ ] **Site 32.com**: not changed since 2019-01-05  
+      `site32.example`, no folder
+- [ ] **Site 33.com**: not changed since 2019-01-06  
+      `site33.example`, no folder
+- [ ] **Site 34.com**: not changed since 2019-01-07  
+      `site34.example`, no folder
+- [ ] **Site 35.com**: not changed since 2019-01-08  
+      `site35.example`, no folder
+- [ ] **Site 36.com**: not changed since 2019-01-09  
+      `site36.example`, no folder
+- [ ] **Site 37.com**: not changed since 2019-01-10  
+      `site37.example`, no folder
+- [ ] **Site 38.com**: not changed since 2019-01-11  
+      `site38.example`, no folder
+- [ ] **Site 39.com**: not changed since 2019-01-12  
+      `site39.example`, no folder
+- [ ] **Site 40.com**: not changed since 2019-01-13  
+      `site40.example`, no folder
+- [ ] **Site 41.com**: not changed since 2019-01-14  
+      `site41.example`, no folder
+- [ ] **Site 42.com**: not changed since 2019-01-15  
+      `site42.example`, no folder
+
+## Not flagged
+
+34 entries showed no evidence of being dead. That does not mean you want them, only that no tool can tell.
+
+$ bwtidy merge plan
+
+NOT MERGED: the copies of Shop hold data the survivor lacks:
+  Shop (2): a different note
+
+76 items now, 76 after apply.
+Nothing was changed. Read merge_plan.json, then: bwtidy merge apply --dry-run
+
+$ bwtidy polish
+Live vault: 76 items, 3 folders
+
+No merge backup here, so the merge integrity check was skipped.
+
+DUPLICATE NAMES
+  Shop  x2
+  Club  x2
+
+SAME SITE, SAME USER, DIFFERENT PASSWORD
+  Not merged on purpose: two accounts, or one stale copy. You decide.
+  club.example [alex@example.com]: Club, Club
+
+STRUCTURE
+  empty folders: 3  (Financial, Email, Misc)
+  items with no folder: 76
+  items still in Uncategorized: 0
+  logins with no URL, so autofill cannot work: 13  (Device 50, Device 51, Device 52, Device 53, Device 54, Device 55, Device 56, Device 57, Device 58, Device 59)
+  entries whose URL is not a web address: Broken address 70, Broken address 71, Broken address 72, Broken address 73, Broken address 74, Broken address 75, Broken address 76, Broken address 77
+
+NAMES WORTH A SECOND LOOK (48)
+  Site 01.com
+  Site 02.com
+  Site 03.com
+  Site 04.com
+  Site 05.com
+  Site 06.com
+  Site 07.com
+  Site 08.com
+  Site 09.com
+  Site 10.com
+  Site 11.com
+  Site 12.com
+  Site 13.com
+  Site 14.com
+  Site 15.com
+  Site 16.com
+  Site 17.com
+  Site 18.com
+  Site 19.com
+  Site 20.com
+  Site 21.com
+  Site 22.com
+  Site 23.com
+  Site 24.com
+  Site 25.com
+  ... 23 more
+
+No merge was checked. Everything above is cosmetic.
+
+$ bwtidy folders plan
+model: stand-in-keyword-rules
+items: 76
+  classifying 1-35 of 76
+  classifying 36-70 of 76
+  classifying 71-76 of 76
+
+76 of 76 items would move:
+    73  Uncategorized
+     3  Shopping
+
+Nothing was changed. Read plan.json, then: bwtidy folders apply --dry-run
+
+$ bwtidy folders apply --yes
+  create folder: Shopping
+  create folder: Uncategorized
+  Site 01.com                             (none) -> Uncategorized
+  Site 02.com                             (none) -> Uncategorized
+  Site 03.com                             (none) -> Uncategorized
+  Site 04.com                             (none) -> Uncategorized
+  Site 05.com                             (none) -> Uncategorized
+  Site 06.com                             (none) -> Uncategorized
+  Site 07.com                             (none) -> Uncategorized
+  Site 08.com                             (none) -> Uncategorized
+  Site 09.com                             (none) -> Uncategorized
+  Site 10.com                             (none) -> Uncategorized
+  Site 11.com                             (none) -> Uncategorized
+  Site 12.com                             (none) -> Uncategorized
+  Site 13.com                             (none) -> Uncategorized
+  Site 14.com                             (none) -> Uncategorized
+  Site 15.com                             (none) -> Uncategorized
+  Site 16.com                             (none) -> Uncategorized
+  Site 17.com                             (none) -> Uncategorized
+  Site 18.com                             (none) -> Uncategorized
+  Site 19.com                             (none) -> Uncategorized
+  Site 20.com                             (none) -> Uncategorized
+  Site 21.com                             (none) -> Uncategorized
+  Site 22.com                             (none) -> Uncategorized
+  Site 23.com                             (none) -> Uncategorized
+  Site 24.com                             (none) -> Uncategorized
+  Site 25.com                             (none) -> Uncategorized
+  Site 26.com                             (none) -> Uncategorized
+  Site 27.com                             (none) -> Uncategorized
+  Site 28.com                             (none) -> Uncategorized
+  Site 29.com                             (none) -> Uncategorized
+  Site 30.com                             (none) -> Uncategorized
+  Site 31.com                             (none) -> Uncategorized
+  Site 32.com                             (none) -> Uncategorized
+  Site 33.com                             (none) -> Uncategorized
+  Site 34.com                             (none) -> Uncategorized
+  Site 35.com                             (none) -> Uncategorized
+  Site 36.com                             (none) -> Uncategorized
+  Site 37.com                             (none) -> Uncategorized
+  Site 38.com                             (none) -> Uncategorized
+  Site 39.com                             (none) -> Uncategorized
+  Site 40.com                             (none) -> Uncategorized
+  Site 41.com                             (none) -> Uncategorized
+  Site 42.com                             (none) -> Uncategorized
+  Site 43.com                             (none) -> Uncategorized
+  Site 44.com                             (none) -> Uncategorized
+  Site 45.com                             (none) -> Uncategorized
+  Site 46.com                             (none) -> Uncategorized
+  Site 47.com                             (none) -> Uncategorized
+  Device 50                               (none) -> Uncategorized
+  Device 51                               (none) -> Uncategorized
+  Device 52                               (none) -> Uncategorized
+  Device 53                               (none) -> Uncategorized
+  Device 54                               (none) -> Uncategorized
+  Device 55                               (none) -> Uncategorized
+  Device 56                               (none) -> Uncategorized
+  Device 57                               (none) -> Uncategorized
+  Device 58                               (none) -> Uncategorized
+  Device 59                               (none) -> Uncategorized
+  Device 60                               (none) -> Uncategorized
+  Device 61                               (none) -> Uncategorized
+  Broken address 70                       (none) -> Uncategorized
+  Broken address 71                       (none) -> Uncategorized
+  Broken address 72                       (none) -> Uncategorized
+  Broken address 73                       (none) -> Uncategorized
+  Broken address 74                       (none) -> Uncategorized
+  Broken address 75                       (none) -> Uncategorized
+  Broken address 76                       (none) -> Uncategorized
+  Broken address 77                       (none) -> Uncategorized
+  Broken address 78                       (none) -> Uncategorized
+  Broken address 79                       (none) -> Uncategorized
+  Shop                                    (none) -> Shopping
+  Shop                                    (none) -> Shopping
+  Shop (2)                                (none) -> Shopping
+  Club                                    (none) -> Uncategorized
+  Club                                    (none) -> Uncategorized
+  Tennis                                  (none) -> Uncategorized
+  tennis (old)                            (none) -> Uncategorized
+
+76 items to move, 2 folders to create.
+Backed up 76 items to backups/backup-folders-<stamp>.json
+Moved 76 items. Now run: bwtidy folders verify
+
+$ bwtidy final plan
+76 items, 73 in Uncategorized.
+  asking about 1-30 of 73
+  asking about 31-60 of 73
+  asking about 61-73 of 73
+
+DELETE EMPTY FOLDER (3)
+  Financial
+  Email
+  Misc
+
+LEFT ALONE: same site and user, different password (1)
+  The password's age shows which copy is stale.
+  club.example [alex@example.com]
+    Club                                    password set 100 days ago
+    Club                                    password set 100 days ago
+
+Nothing was changed. Read final_plan.json, then: bwtidy final apply --dry-run
+
+$ bwtidy rename plan
+76 items in 73 brand groups.
+  batch 1 of 3: 30 entries
+  batch 2 of 3: 30 entries
+  batch 3 of 3: 16 entries
+
+51 of 76 items would be renamed:
+  Shop                                   -> Shop (www)
+  Shop (2)                               -> Shop (id)
+  Club                                   -> Club (www)
+  Site 01.com                            -> Site 01
+  Site 02.com                            -> Site 02
+  Site 03.com                            -> Site 03
+  Site 04.com                            -> Site 04
+  Site 05.com                            -> Site 05
+  Site 06.com                            -> Site 06
+  Site 07.com                            -> Site 07
+  Site 08.com                            -> Site 08
+  Site 09.com                            -> Site 09
+  Site 10.com                            -> Site 10
+  Site 11.com                            -> Site 11
+  Site 12.com                            -> Site 12
+  Site 13.com                            -> Site 13
+  Site 14.com                            -> Site 14
+  Site 15.com                            -> Site 15
+  Site 16.com                            -> Site 16
+  Site 17.com                            -> Site 17
+  Site 18.com                            -> Site 18
+  Site 19.com                            -> Site 19
+  Site 20.com                            -> Site 20
+  Site 21.com                            -> Site 21
+  Site 22.com                            -> Site 22
+  Site 23.com                            -> Site 23
+  Site 24.com                            -> Site 24
+  Site 25.com                            -> Site 25
+  Site 26.com                            -> Site 26
+  Site 27.com                            -> Site 27
+  Site 28.com                            -> Site 28
+  Site 29.com                            -> Site 29
+  Site 30.com                            -> Site 30
+  Site 31.com                            -> Site 31
+  Site 32.com                            -> Site 32
+  Site 33.com                            -> Site 33
+  Site 34.com                            -> Site 34
+  Site 35.com                            -> Site 35
+  Site 36.com                            -> Site 36
+  Site 37.com                            -> Site 37
+  Site 38.com                            -> Site 38
+  Site 39.com                            -> Site 39
+  Site 40.com                            -> Site 40
+  Site 41.com                            -> Site 41
+  Site 42.com                            -> Site 42
+  ... 6 more in rename_plan.json
+
+Nothing was changed. Edit rename_plan.json if you disagree.
+Then: bwtidy rename apply --dry-run
+
+$ bwtidy fix   # 32 names spoiled by hand
+51 renames in the plan, 32 malformed. 32 repaired, 52 renames in the new plan.
+  Shop (www) (alex@example.com) (2             => Shop (www)
+  Shop (id) (alex@example.com) (2              => Shop (id)
+  Club (www) (alex@example.com) (2             => Club (www)
+  Site 01 (alex@example.com) (2                => Site 01
+  Site 02 (alex@example.com) (2                => Site 02
+  Site 03 (alex@example.com) (2                => Site 03
+  Site 04 (alex@example.com) (2                => Site 04
+  Site 05 (alex@example.com) (2                => Site 05
+  Site 06 (alex@example.com) (2                => Site 06
+  Site 07 (alex@example.com) (2                => Site 07
+  Site 08 (alex@example.com) (2                => Site 08
+  Site 09 (alex@example.com) (2                => Site 09
+  Site 10 (alex@example.com) (2                => Site 10
+  Site 11 (alex@example.com) (2                => Site 11
+  Site 12 (alex@example.com) (2                => Site 12
+  Site 13 (alex@example.com) (2                => Site 13
+  Site 14 (alex@example.com) (2                => Site 14
+  Site 15 (alex@example.com) (2                => Site 15
+  Site 16 (alex@example.com) (2                => Site 16
+  Site 17 (alex@example.com) (2                => Site 17
+  Site 18 (alex@example.com) (2                => Site 18
+  Site 19 (alex@example.com) (2                => Site 19
+  Site 20 (alex@example.com) (2                => Site 20
+  Site 21 (alex@example.com) (2                => Site 21
+  Site 22 (alex@example.com) (2                => Site 22
+  Site 23 (alex@example.com) (2                => Site 23
+  Site 24 (alex@example.com) (2                => Site 24
+  Site 25 (alex@example.com) (2                => Site 25
+  Site 26 (alex@example.com) (2                => Site 26
+  Site 27 (alex@example.com) (2                => Site 27
+  ... 2 more
+
+Rewrote rename_plan.json. The vault was not touched. Next: bwtidy rename apply --dry-run
+
+$ bwtidy polish saved.json   # a backup of things that are gone
+Live vault: 76 items, 5 folders
+
+MERGE INTEGRITY (against saved.json, 13 items)
+  LOST URL: 13
+    Lost 00  lost00.example/a
+    Lost 01  lost01.example/a
+    Lost 02  lost02.example/a
+    Lost 03  lost03.example/a
+    Lost 04  lost04.example/a
+    Lost 05  lost05.example/a
+    Lost 06  lost06.example/a
+    Lost 07  lost07.example/a
+    Lost 08  lost08.example/a
+    Lost 09  lost09.example/a
+    Lost 10  lost10.example/a
+    Lost 11  lost11.example/a
+  LOST TOTP seed: 1
+    Lost 00
+  LOST note: 1
+    Lost 01
+
+DUPLICATE NAMES
+  Shop  x2
+  Club  x2
+
+SAME SITE, SAME USER, DIFFERENT PASSWORD
+  Not merged on purpose: two accounts, or one stale copy. You decide.
+  club.example [alex@example.com]: Club, Club
+
+STRUCTURE
+  empty folders: 3  (Financial, Email, Misc)
+  items with no folder: 0
+  items still in Uncategorized: 73
+  logins with no URL, so autofill cannot work: 13  (Device 50, Device 51, Device 52, Device 53, Device 54, Device 55, Device 56, Device 57, Device 58, Device 59)
+  entries whose URL is not a web address: Broken address 70, Broken address 71, Broken address 72, Broken address 73, Broken address 74, Broken address 75, Broken address 76, Broken address 77
+
+NAMES WORTH A SECOND LOOK (48)
+  Site 01.com
+  Site 02.com
+  Site 03.com
+  Site 04.com
+  Site 05.com
+  Site 06.com
+  Site 07.com
+  Site 08.com
+  Site 09.com
+  Site 10.com
+  Site 11.com
+  Site 12.com
+  Site 13.com
+  Site 14.com
+  Site 15.com
+  Site 16.com
+  Site 17.com
+  Site 18.com
+  Site 19.com
+  Site 20.com
+  Site 21.com
+  Site 22.com
+  Site 23.com
+  Site 24.com
+  Site 25.com
+  ... 23 more
+
+15 integrity problems. Put everything back with: bwtidy restore
+

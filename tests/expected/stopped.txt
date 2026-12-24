@@ -1,0 +1,149 @@
+$ bwtidy folders apply --yes   # bw create folder fails
+  create folder: Development
+  create folder: Gaming
+  create folder: Infrastructure
+  create folder: Shopping
+  create folder: Social
+  create folder: Uncategorized
+  github.com                              (none) -> Development
+  GitHub (copy)                           (none) -> Development
+  Amazon                                  (none) -> Shopping
+  Reddit                                  (none) -> Social
+  Amazon (old)                            (none) -> Shopping
+  Steam                                   (none) -> Gaming
+  Router admin                            (none) -> Infrastructure
+  Old Forum                               (none) -> Social
+  Old Webhost                             (none) -> Infrastructure
+  NAS (old port)                          (none) -> Infrastructure
+  Laptop recovery key                     (none) -> Uncategorized
+  Corner Shop                             (none) -> Shopping
+  Shut Down Store                         (none) -> Shopping
+  Wi-Fi                                   (none) -> Uncategorized
+
+14 items to move, 6 folders to create.
+Backed up 14 items to backups/backup-folders-<stamp>.json
+bw create folder failed: Something went wrong.
+Stopped after 0 of 14 moves. Undo with: bwtidy restore backups/backup-folders-<stamp>.json
+
+$ bwtidy folders apply --yes   # bw edit item 0b5e7a10-0000-4000-8000-000000000007 fails
+  create folder: Development
+  create folder: Gaming
+  create folder: Infrastructure
+  create folder: Social
+  create folder: Uncategorized
+  github.com                              (none) -> Development
+  GitHub (copy)                           (none) -> Development
+  Amazon                                  (none) -> Shopping
+  Reddit                                  (none) -> Social
+  Amazon (old)                            (none) -> Shopping
+  Steam                                   (none) -> Gaming
+  Router admin                            (none) -> Infrastructure
+  Old Forum                               (none) -> Social
+  Old Webhost                             (none) -> Infrastructure
+  NAS (old port)                          (none) -> Infrastructure
+  Laptop recovery key                     (none) -> Uncategorized
+  Corner Shop                             (none) -> Shopping
+  Shut Down Store                         (none) -> Shopping
+  Wi-Fi                                   (none) -> Uncategorized
+
+14 items to move, 5 folders to create.
+Backed up 14 items to backups/backup-folders-<stamp>.json
+bw edit item failed: Something went wrong.
+Stopped after 5 of 14 moves. Undo with: bwtidy restore backups/backup-folders-<stamp>.json
+
+$ bwtidy folders revert --yes   # bw edit item 0b5e7a10-0000-4000-8000-000000000006 fails
+  github.com                              Development -> (none)
+  GitHub (copy)                           Development -> (none)
+  Amazon                                  Shopping -> (none)
+  Reddit                                  Social -> (none)
+  Amazon (old)                            Shopping -> (none)
+
+5 items to move back, 9 left alone (moved again since apply).
+bw edit item failed: Something went wrong.
+Stopped after 4 of 5. Undo with: bwtidy restore backups/backup-folders-revert-<stamp>.json
+
+$ bwtidy rename apply --yes   # bw edit item 0b5e7a10-0000-4000-8000-000000000002 fails
+  Amazon (old)                           -> Amazon (alex)
+  github.com                             -> GitHub
+  GitHub (copy)                          -> GitHub (alex)
+
+3 items to rename. Only the name field is written.
+Backed up 3 items to backups/backup-rename-<stamp>.json
+bw edit item failed: Something went wrong.
+Stopped after 2 of 3. Undo with: bwtidy restore backups/backup-rename-<stamp>.json
+
+$ bwtidy rename revert --yes   # bw edit item 0b5e7a10-0000-4000-8000-000000000001 fails
+  Amazon (alex)                          -> Amazon (old)
+  GitHub                                 -> github.com
+
+2 names to put back, 1 left alone (renamed again since apply).
+bw edit item failed: Something went wrong.
+Stopped after 1 of 2. Undo with: bwtidy restore backups/backup-rename-revert-<stamp>.json
+
+$ bwtidy merge apply --yes   # bw edit item fails
+MERGE (1 group, 1 copy to the trash)
+  github.com keeps 2 URLs
+    takes over and trashes: GitHub (copy)
+
+MOVE TO THE TRASH (2)
+  Old Webhost                             moved to a new hosting provider
+  Shut Down Store                         shut-down-store.example is listed in dead_domains
+
+1 entry to update, 3 to move to the Bitwarden trash.
+Backed up 4 items to backups/backup-merge-<stamp>.json
+bw edit item failed: Something went wrong.
+Stopped with 0 of 3 entries trashed. Undo with: bwtidy restore backups/backup-merge-<stamp>.json
+
+$ bwtidy merge apply --yes   # bw delete item 0b5e7a10-0000-4000-8000-000000000015 fails
+MERGE (1 group, 1 copy to the trash)
+  github.com keeps 2 URLs
+    takes over and trashes: GitHub (copy)
+
+MOVE TO THE TRASH (2)
+  Old Webhost                             moved to a new hosting provider
+  Shut Down Store                         shut-down-store.example is listed in dead_domains
+
+1 entry to update, 3 to move to the Bitwarden trash.
+Backed up 4 items to backups/backup-merge-<stamp>.json
+bw delete item failed: Something went wrong.
+Stopped with 2 of 3 entries trashed. Undo with: bwtidy restore backups/backup-merge-<stamp>.json
+
+$ bwtidy restore --yes   # undoes the half that was done
+Restoring 4 items from backups/backup-merge-<stamp>.json:
+  github.com                              overwrite in place
+  GitHub (copy)                           out of the trash, then overwrite
+  Old Webhost                             out of the trash, then overwrite
+  Shut Down Store                         overwrite in place
+
+Each item goes back to exactly what the backup holds.
+Changes made to these items since then are lost.
+Restored 4 in place, created 0 again.
+
+$ bwtidy final apply --yes   # bw edit item fails
+ADD URL (1)
+  Corner Shop                             shop.example.com
+CONVERT TO SECURE NOTE (1)
+  Laptop recovery key
+DELETE EMPTY FOLDER (4)
+  Misc
+  Gaming
+  Infrastructure
+  Uncategorized
+Backed up 2 items to backups/backup-final-<stamp>.json
+bw edit item failed: Something went wrong.
+Stopped part of the way. Undo with: bwtidy restore backups/backup-final-<stamp>.json
+
+$ bwtidy final apply --yes   # bw delete folder fails
+ADD URL (1)
+  Corner Shop                             shop.example.com
+CONVERT TO SECURE NOTE (1)
+  Laptop recovery key
+DELETE EMPTY FOLDER (4)
+  Misc
+  Gaming
+  Infrastructure
+  Uncategorized
+Backed up 2 items to backups/backup-final-<stamp>.json
+bw delete folder failed: Something went wrong.
+Stopped part of the way. Undo with: bwtidy restore backups/backup-final-<stamp>.json
+
