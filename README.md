@@ -295,4 +295,4 @@ It needs `make` and either `ruff` or `uv` for the lint step. CI runs it on Ubunt
 - What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - Licence: [MIT](LICENSE).
 
-Made by [Ali Husain](https://gallowforge.github.io).
+Made by [Ali Husain](https://gallowforge.dev).
