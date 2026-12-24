@@ -48,7 +48,8 @@ def _run(args, payload=None):
                  "Install it: https://bitwarden.com/help/cli/")
     if p.returncode != 0:
         lines = p.stderr.strip().splitlines()
-        reason = (lines[0] if lines else "no message")[:200].replace(session, "[session]")
+        # Take the key out before cutting: half a key would not be recognised.
+        reason = (lines[0] if lines else "no message").replace(session, "[session]")[:200]
         raise BwError(f"bw {' '.join(args[:2])} failed: {reason}")
     return p.stdout
 
