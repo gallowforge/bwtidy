@@ -283,7 +283,7 @@ $ make verify
 
 It needs `make` and either `ruff` or `uv` for the lint step. CI runs it on Ubuntu with Python 3.11 and 3.15 and on macOS with Python 3.15.
 
-`make mutation` checks the tests themselves: it changes the code one small step at a time and counts the changes a test notices. That is 4,978 of 5,045, and [docs/mutation-testing.md](docs/mutation-testing.md) gives the reason for each one that is left.
+`make mutation` checks the tests themselves: it changes the code one small step at a time and counts the changes a test notices. That is 5,307 of 5,373, and [docs/mutation-testing.md](docs/mutation-testing.md) gives the reason for each one that is left.
 
 ## Limits
 
