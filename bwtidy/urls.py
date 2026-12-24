@@ -77,7 +77,7 @@ def registrable(host):
     if not host or IPV4.match(host) or "." not in host:
         return host
     parts = host.split(".")
-    for keep in KEEP_SUBDOMAIN:
+    for keep in sorted(KEEP_SUBDOMAIN, key=len, reverse=True):      # ui.nabu.casa before nabu.casa
         if host.endswith("." + keep):
             return ".".join(parts[-(keep.count(".") + 2):])
     if ".".join(parts[-2:]) in MULTI_SUFFIX and len(parts) >= 3:

@@ -26,6 +26,8 @@ class Urls(unittest.TestCase):
             "example.co.uk": "example.co.uk", "shop.example.com.au": "example.com.au",
             "alex.github.io": "alex.github.io", "x.alex.github.io": "alex.github.io",
             "nas.example-tailnet.ts.net": "example-tailnet.ts.net",
+            "abc.ui.nabu.casa": "abc.ui.nabu.casa", "x.abc.ui.nabu.casa": "abc.ui.nabu.casa",
+            "abc.nabu.casa": "abc.nabu.casa",
             "10.0.0.1": "10.0.0.1", "localhost": "localhost", "Example.COM.": "example.com",
             "": "",
         }
