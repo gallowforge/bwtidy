@@ -16,6 +16,7 @@ import re
 from collections import defaultdict
 
 from . import rename, store, urls, vault
+from .text import count, cut
 
 MAXLEN = rename.MAXLEN
 
@@ -29,7 +30,7 @@ def attrs(item, brand):
     sub = rename.subdomain(host, brand)
     return {"sub": "" if sub == "www" else sub,
             "user": local((item.get("login") or {}).get("username")),
-            "port": str(port) if port else "", "host": host, "path": path[:15]}
+            "port": str(port) if port else "", "host": host, "path": cut(path, 15)}
 
 
 def strip_mine(name, a):
@@ -68,7 +69,8 @@ def malformed(name):
 
 def repair(items, proposed):
     """items + {id: proposed name} -> {id: final name}, unique inside every
-    brand, none over MAXLEN, none with unbalanced brackets. Pure."""
+    brand. Whatever is added to a name, the result is at most MAXLEN long; a
+    longer name that needs nothing added stays as it is. Pure."""
     final = {}
     for brand, members in rename.brand_groups(items):
         info = {it["id"]: attrs(it, brand) for it in members}
@@ -101,7 +103,7 @@ def repair(items, proposed):
                             break
             n = 2
             while name.lower() in used:
-                name = f"{base} ({n})"
+                name = rename.numbered(base, n)
                 n += 1
             used.add(name.lower())
             final[it["id"]] = name
@@ -123,8 +125,8 @@ def run(args):
 
     repaired = [(proposed[i], final[i]) for i in proposed if i in final and final[i] != proposed[i]]
     bad = sum(1 for name in proposed.values() if malformed(name))
-    print(f"{len(proposed)} renames in the plan, {bad} malformed. "
-          f"{len(repaired)} repaired, {len(renames)} renames in the new plan.")
+    print(f"{count(len(proposed), 'rename')} in the plan, {bad} malformed. "
+          f"{len(repaired)} repaired, {count(len(renames), 'rename')} in the new plan.")
     for was, now in repaired[:30]:
         print(f"  {was[:44]:<44} => {now}")
     if len(repaired) > 30:

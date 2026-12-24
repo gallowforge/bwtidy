@@ -105,7 +105,7 @@ def run(args):
         print("Second factors were not checked: no folder here is named "
               + ", ".join(sorted(critical)) + ".\n"
               "Name your important folders in bwtidy.json under critical_folders.\n")
-    print(f"{len(items)} items scanned, {len(f['logins'])} with a password, "
+    print(f"{count(len(items), 'item')} scanned, {len(f['logins'])} with a password, "
           f"in {count(len(folders), 'folder')}.")
     if flagged:
         print(f"{flagged} flagged. Nothing was changed, and no password was printed.")

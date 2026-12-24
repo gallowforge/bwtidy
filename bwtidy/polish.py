@@ -38,7 +38,7 @@ def run(args):
     store.require_private_cwd()
     vault.require_unlocked()
     items, folders = vault.items(), vault.folders()
-    print(f"Live vault: {len(items)} items, {len(folders)} folders\n")
+    print(f"Live vault: {count(len(items), 'item')}, {count(len(folders), 'folder')}\n")
 
     problems, checked = 0, bool(args.backup or store.backups("merge"))
     if checked:
@@ -51,7 +51,7 @@ def run(args):
         saved = {i: it for i, it in saved.items() if i not in dead}
         missing = lost(saved, items)
         problems = len(missing)
-        print(f"MERGE INTEGRITY (against {path}, {len(saved)} items)")
+        print(f"MERGE INTEGRITY (against {path}, {count(len(saved), 'item')})")
         for kind in ("URL", "TOTP seed", "note"):
             rows = [m for m in missing if m[0] == kind]
             if rows:

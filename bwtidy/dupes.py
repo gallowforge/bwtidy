@@ -101,6 +101,6 @@ def run(args):
         print()
 
     logins = sum(1 for i in items if i.get("login"))
-    print(f"{logins} logins scanned. {count(total, 'entry', 'entries')} "
+    print(f"{count(logins, 'login')} scanned. {count(total, 'entry', 'entries')} "
           "would go if every group were collapsed.")
     print("Nothing was changed. `bwtidy merge plan` proposes the safe merges.")

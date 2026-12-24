@@ -77,7 +77,7 @@ def cmd_plan(args):
     now = dt.datetime.now(dt.UTC)
 
     uncategorized = [it for it in items if names.get(it.get("folderId")) == "Uncategorized"]
-    print(f"{len(everything)} items, {len(uncategorized)} in Uncategorized.")
+    print(f"{count(len(everything), 'item')}, {len(uncategorized)} in Uncategorized.")
     moves = {}
     if uncategorized:
         model.require_model()

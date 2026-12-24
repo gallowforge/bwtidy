@@ -139,7 +139,7 @@ def cmd_plan(args):
     alive = None
     if args.dns:
         listed = {h for it in items for h in urls.hosts(it)} & listed_domains(cfg)
-        print(f"Resolving {len(listed)} listed domains through your DNS resolver ...")
+        print(f"Resolving {count(len(listed), 'listed domain')} through your DNS resolver ...")
         alive = dead.resolves(listed)
 
     merges, absorbed, held_back = [], set(), []
@@ -175,7 +175,7 @@ def cmd_plan(args):
         for line in lost:
             print(f"  {line}")
     gone = len(absorbed) + len(deletes)
-    print(f"\n{len(everything)} items now, {len(everything) - gone} after apply.")
+    print(f"\n{count(len(everything), 'item')} now, {len(everything) - gone} after apply.")
     print(f"Nothing was changed. Read {PLAN}, then: bwtidy merge apply --dry-run")
 
 
@@ -234,7 +234,7 @@ def cmd_apply(args):
             trashed += 1
         vault.sync()
     except vault.BwError as e:
-        sys.exit(f"{e}\nStopped with {trashed} of {trashing} entries trashed. "
+        sys.exit(f"{e}\nStopped with {trashed} of {count(trashing, 'entry', 'entries')} trashed. "
                  f"Undo with: bwtidy restore {backup}")
     print(f"{len(merges)} merged, {trashed} moved to the trash. "
           "Check with: bwtidy polish\n"

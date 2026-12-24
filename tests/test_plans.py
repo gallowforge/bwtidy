@@ -288,7 +288,7 @@ class Patched(Sandbox):
             with self.resolver(*alive):
                 out, _ = self.run_here("merge", "plan", "--dns")
             self.assertEqual(self.asked, ["shut-down-store.example"])
-            self.assertIn("Resolving 1 listed domains through your DNS resolver ...\n", out)
+            self.assertIn("Resolving 1 listed domain through your DNS resolver ...\n", out)
             deletes = json.loads(self.read("merge_plan.json"))["deletes"]
             self.assertEqual([d["name"] for d in deletes], trashed)
 
@@ -299,7 +299,8 @@ class Patched(Sandbox):
         self.edit_vault(change)
         with mock.patch.object(model, "ask", side_effect=ValueError("bad reply")):
             out, err = self.run_here("rename", "plan")
-            self.assertEqual(err, "    failed (ValueError), keeping current names for this batch\n")
+            self.assertEqual(err, "    failed (ValueError): the model named nothing in this batch, "
+                                  "so only the fixed rules apply to it\n")
             # Without the model only the copy marks go, by fixed rules.
             self.assertIn("\n2 of 16 items would be renamed:\n"
                           "  Amazon (old)                           -> Amazon (alex)\n"

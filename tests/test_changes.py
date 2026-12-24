@@ -64,7 +64,24 @@ class Folders(Sandbox):
         self.bwtidy("folders", "apply", "--yes")
         self.edit_vault(lambda s: s["items"][6].update(folderId=None))      # Steam
         out = self.bwtidy("folders", "revert", "--yes")
-        self.assertIn("13 items to move back, 1 left alone", out)
+        self.assertIn("\n13 items to move back, 1 left alone (1 already in the old folder).\n",
+                      out)
+
+    def test_revert_says_why_it_leaves_an_item_alone(self):
+        self.bwtidy("folders", "plan")
+        self.bwtidy("folders", "apply", "--yes")
+        self.edit_vault(lambda s: (s["items"][6].update(folderId=None),             # Steam
+                                   s["items"][4].update(folderId=None),             # Reddit
+                                   s["items"][3].update(folderId=s["folders"][0]["id"]),
+                                   s["items"].pop(0)))
+        self.assertIn("\n10 items to move back, 4 left alone (1 no longer in the vault, "
+                      "1 moved again since apply, 2 already in the old folder).\n",
+                      self.bwtidy("folders", "revert", "--yes"))
+
+    def test_revert_before_an_apply_says_that_nothing_was_moved(self):
+        self.bwtidy("folders", "plan")
+        self.assertEqual(self.bwtidy("folders", "revert", "--yes"),
+                         "\n0 items to move back, 14 left alone (14 already in the old folder).\n")
 
     def test_a_model_that_skips_entries_cannot_lose_them(self):
         # The stand-in answers nothing for entries named "mute": the batch is
@@ -123,6 +140,18 @@ class Rename(Sandbox):
         self.assertIn("is empty. Nothing was changed.",
                       self.bwtidy("rename", "apply", "--yes", ok=False))
         self.assertEqual(self.writes(), [])
+
+
+class RenameRevert(Sandbox):
+    def test_it_says_why_it_leaves_a_name_alone(self):
+        self.bwtidy("rename", "plan")
+        self.assertEqual(self.bwtidy("rename", "revert", "--yes"),
+                         "\n0 names to put back, 3 left alone (3 already under the old name).\n")
+        self.bwtidy("rename", "apply", "--yes")
+        self.edit_vault(lambda s: (s["items"][1].update(name="Mine"), s["items"].pop(0)))
+        self.assertIn("\n1 name to put back, 2 left alone (1 no longer in the vault, "
+                      "1 renamed again since apply).\n",
+                      self.bwtidy("rename", "revert", "--yes"))
 
 
 class Merge(Sandbox):

@@ -17,6 +17,7 @@ from helpers import Sandbox, add_every_type_and_an_organisation
 from test_units import login
 
 from bwtidy import audit, config, dead, dupes, export, fix, folders, merge, model, rename, urls
+from bwtidy.text import cut
 
 
 def printed(run, *args):
@@ -211,6 +212,36 @@ class Names(unittest.TestCase):
         self.assertEqual([r["to"] for r in rename.build_plan(items, proposed)],
                          ["S (4)", "S (2)", "S", "S (3)"])
 
+    def test_a_cut_ends_with_a_whole_word_and_a_closed_bracket(self):
+        for text, room, want in (("Shop", 4, "Shop"), ("Shops", 4, ""), ("My Shop", 6, "My"),
+                                 ("My Shop", 2, "My"), ("My Shop", 3, "My"),
+                                 ("Shop (UK) north", 12, "Shop (UK)"),
+                                 ("Shop (UK north)", 11, "Shop"),
+                                 ("Shop (UK) (north east)", 17, "Shop (UK)"),
+                                 ("sign-in/now", 9, "sign-in"), ("", 5, "")):
+            self.assertEqual(cut(text, room), want, (text, room))
+
+    def test_a_detail_that_does_not_fit_whole_is_not_used(self):
+        def second(name, *users):
+            items = [login(name, "https://a.example", user, iid=str(n))
+                     for n, user in enumerate(users)]
+            return rename.build_plan(items, {})[0]["to"]
+        # 28 + " (samantha)" is 39, 30 + " (samantha)" is 41.
+        self.assertEqual(second("x" * 28, "kim", "samantha"), "x" * 28 + " (samantha)")
+        self.assertEqual(second("x" * 29, "kim", "samantha"), "x" * 29 + " (samantha)")
+        self.assertEqual(second("x" * 30, "kim", "samantha"), "x" * 30 + " (2)")
+        # The name gives way at the end of a word.
+        self.assertEqual(second("The Example Company Customer Portal Shop", "kim", "samantha"),
+                         "The Example Company Customer Portal (2)")
+
+    def test_fix_stays_within_forty_characters_when_it_adds_a_number(self):
+        for name in ("The Example Company Customer Portal Shop", "x" * 40, "x" * 60, "x" * 38):
+            got = self.repair(*((name, "https://a.example", "sam", name) for _ in range(4)))
+            self.assertEqual(got[0], name)
+            self.assertEqual(len(set(got)), 4, got)
+            self.assertTrue(all(len(n) <= 40 for n in got[1:]), got)
+            self.assertEqual([n[-4:] for n in got[1:]], [" (2)", " (3)", " (4)"])
+
     def test_quotes_are_stripped_from_a_name_and_nothing_else(self):
         self.assertEqual(rename.sane('"Xbox"'), "Xbox")
         self.assertEqual(rename.sane("FedEX"), "FedEX")
@@ -303,7 +334,7 @@ class Lists(Sandbox):
         self.assertEqual(widths("folders", "plan"), set())
         self.assertEqual(widths("folders", "apply", "--yes"), {38})
         self.assertEqual(widths("folders", "revert", "--yes"), {38})
-        self.assertEqual(widths("rename", "plan"), {38, 40, 60})     # the new name is shown whole
+        self.assertEqual(widths("rename", "plan"), {36, 38, 60})     # the new name is shown whole
         plan = json.loads(self.read("rename_plan.json"))
         for r in plan["renames"]:
             r["to"] = "Q" * 50 + f" {r['id']} (7)"

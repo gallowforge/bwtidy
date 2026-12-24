@@ -6,6 +6,23 @@ All notable changes to bwtidy are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `folders revert` and `rename revert` say why an entry is left alone: moved or
+  renamed again since the apply, already as it was before, or no longer in the
+  vault.
+
+### Fixed
+
+- `folders revert` before an apply, with a target folder that did not exist yet,
+  listed every entry without a folder as moved and saved it again.
+- `rename` no longer cuts a detail it adds, such as a user name, in the middle of
+  a word to stay within 40 characters. It adds one that fits whole, or a number.
+- `fix` could make a name longer than 40 characters when it added a number.
+- `rename plan` said it was "keeping current names" when the model failed,
+  although the fixed rules still tidy them. The message now says that.
+- One of a thing is written in the singular everywhere: "1 item", not "1 items".
+
 ## [1.2.0] - 2026-12-24
 
 ### Security

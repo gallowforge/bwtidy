@@ -220,7 +220,7 @@ class Dead(unittest.TestCase):
             "- [ ] **A site**: three  ", "      `no url`, no folder",
             "- [ ] **b site**: one; two  ", "      `b.example:81`, Work", "",
             "## Not flagged", "",
-            "1 entries showed no evidence of being dead. "
+            "1 entry showed no evidence of being dead. "
             "That does not mean you want them, only that no tool can tell.", ""]))
 
 
@@ -345,13 +345,13 @@ class Rename(unittest.TestCase):
         for _ in range(6):
             found.append(rename.disambiguator(item, "example.com", used))
             used.add(found[-1].lower())
-        self.assertEqual(found, ["id", "sam", "port 81", "a-path-of-more-tha",
+        self.assertEqual(found, ["id", "sam", "port 81", "a-path-of-more",
                                  "id.example.com", ""])
         found, used = [], set()
         for _ in range(4):
             found.append(rename.disambiguator(item, "example.com", used, port_first=True))
             used.add(found[-1].lower())
-        self.assertEqual(found, ["port 81", "id", "sam", "a-path-of-more-tha"])
+        self.assertEqual(found, ["port 81", "id", "sam", "a-path-of-more"])
         self.assertEqual(rename.disambiguator(login("a", user=None), "~a", set()), "")
 
     def plan(self, items, proposed):
@@ -399,7 +399,7 @@ class Fix(unittest.TestCase):
         self.assertEqual(fix.attrs(login("a", "https://id.example.com:81/a-long-path-here",
                                          "sam@example.com"), "example.com"),
                          {"sub": "id", "user": "sam", "port": "81", "host": "id.example.com",
-                          "path": "a-long-path-her"})
+                          "path": "a-long-path"})
         self.assertEqual(fix.attrs(login("a", "https://www.example.com", None), "example.com"),
                          {"sub": "", "user": "", "port": "", "host": "www.example.com",
                           "path": ""})

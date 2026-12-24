@@ -165,6 +165,14 @@ class Transcript(Sandbox):
         self.assertEqual(self.writes(), [])
         self.compare("nothing.txt")
 
+    def test_one_of_a_thing_is_never_a_plural(self):
+        wrong = re.compile(r"(?<![\d.])1 (?:\w+ )?(?:items|entries|names|folders|groups|renames|"
+                           r"moves|logins|domains|copies|files|URLs|passwords|classes|problems)\b")
+        self.assertRegex("in 1 brand groups", wrong)
+        for name in os.listdir(EXPECTED):
+            with open(os.path.join(EXPECTED, name)) as f:
+                self.assertEqual([line for line in f if wrong.search(line)], [], name)
+
 
 if __name__ == "__main__":
     unittest.main(argv=[a for a in sys.argv if a != "--write"])

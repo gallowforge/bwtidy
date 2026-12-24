@@ -58,7 +58,7 @@ $ bwtidy folders revert --yes   # bw edit item 0b5e7a10-0000-4000-8000-000000000
   Reddit                                  Social -> (none)
   Amazon (old)                            Shopping -> (none)
 
-5 items to move back, 9 left alone (moved again since apply).
+5 items to move back, 9 left alone (9 already in the old folder).
 bw edit item failed: Something went wrong.
 Stopped after 4 of 5. Undo with: bwtidy restore backups/backup-folders-revert-<stamp>.json
 
@@ -76,7 +76,7 @@ $ bwtidy rename revert --yes   # bw edit item 0b5e7a10-0000-4000-8000-0000000000
   Amazon (alex)                          -> Amazon (old)
   GitHub                                 -> github.com
 
-2 names to put back, 1 left alone (renamed again since apply).
+2 names to put back, 1 left alone (1 already under the old name).
 bw edit item failed: Something went wrong.
 Stopped after 1 of 2. Undo with: bwtidy restore backups/backup-rename-revert-<stamp>.json
 

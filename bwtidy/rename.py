@@ -18,7 +18,7 @@ import sys
 from collections import defaultdict
 
 from . import confirm, model, store, urls, vault
-from .text import count
+from .text import count, cut, left_alone
 
 TARGET = 30
 PLAN = "rename_plan.json"
@@ -122,26 +122,30 @@ def tidy(name):
     return re.sub(r"\s+", " ", n).strip() or name
 
 
-def disambiguator(item, brand, used, port_first=False):
-    """A detail that tells this entry apart. When every entry of a group sits on
-    one host the port is the only real signal, so it is tried first."""
+def disambiguator(item, brand, used, port_first=False, room=MAXLEN):
+    """A detail that tells this entry apart and fits whole into `room`
+    characters. When every entry of a group sits on one host the port is the
+    only real signal, so it is tried first."""
     host, port, path = urls.first(item)
     user = ((item.get("login") or {}).get("username") or "").split("@")[0]
     sub = subdomain(host, brand)
     port = f"port {port}" if port else ""
-    order = [port, sub, user, path[:18], host] if port_first else [sub, user, port, path[:18], host]
+    path = cut(path, 18)
+    order = [port, sub, user, path, host] if port_first else [sub, user, port, path, host]
     for candidate in order:
         c = (candidate or "").strip()
-        if c and c.lower() not in used:
+        if c and len(c) <= room and c.lower() not in used:
             return c
     return ""
 
 
 def numbered(base, n):
-    """The name with a number, at most MAXLEN long. The name gives way, never the
-    number, or two entries with one long name could not be told apart."""
+    """The name with a number, at most MAXLEN long. The name gives way, at the
+    end of a word if it has one there, and never the number, or two entries with
+    one long name could not be told apart."""
     tail = f" ({n})"
-    return base[:MAXLEN - len(tail)].rstrip() + tail
+    room = MAXLEN - len(tail)
+    return (cut(base, room) or base[:room]) + tail
 
 
 def build_plan(items, proposed):
@@ -156,8 +160,8 @@ def build_plan(items, proposed):
         for it in members:
             base = new = sane(proposed.get(it["id"])) or tidy(it["name"])
             if new.lower() in used:
-                d = disambiguator(it, brand, used, port_first)
-                new = f"{base} ({d})"[:MAXLEN] if d else numbered(base, len(used) + 1)
+                d = disambiguator(it, brand, used, port_first, MAXLEN - len(f"{base} ()"))
+                new = f"{base} ({d})" if d else numbered(base, len(used) + 1)
             n = 2
             while new.lower() in used:
                 new = numbered(base, n)
@@ -185,7 +189,7 @@ def cmd_plan(args):
     vault.require_unlocked()
     items = vault.mine(vault.items())
     groups = brand_groups(items)
-    print(f"{len(items)} items in {len(groups)} brand groups.")
+    print(f"{count(len(items), 'item')} in {count(len(groups), 'brand group')}.")
 
     batches, current, size = [], [], 0
     for group in groups:
@@ -199,16 +203,18 @@ def cmd_plan(args):
 
     proposed = {}
     for n, batch in enumerate(batches, 1):
-        print(f"  batch {n} of {len(batches)}: {sum(len(m) for _, m in batch)} entries")
+        print(f"  batch {n} of {len(batches)}: "
+              f"{count(sum(len(m) for _, m in batch), 'entry', 'entries')}")
         try:
             proposed.update(propose(batch))
         except Exception as e:      # the model's reply is untrusted input
-            print(f"    failed ({type(e).__name__}), keeping current names for this batch",
+            print(f"    failed ({type(e).__name__}): the model named nothing in this batch, "
+                  "so only the fixed rules apply to it",
                   file=sys.stderr)
 
     renames = build_plan(items, proposed)
     write_plan(items, renames)
-    print(f"\n{len(renames)} of {len(items)} items would be renamed:")
+    print(f"\n{len(renames)} of {count(len(items), 'item')} would be renamed:")
     for r in renames[:45]:
         print(f"  {r['from'][:38]:<38} -> {r['to']}")
     if len(renames) > 45:
@@ -253,13 +259,17 @@ def cmd_revert(args):
     vault.require_unlocked()
     plan = store.read_plan(PLAN, "rename", "rename")
     live = {it["id"]: it for it in vault.items()}
-    back = [r for r in plan["renames"]
-            if r["id"] in live and live[r["id"]]["name"] == r["to"]]
-    for r in back:
-        print(f"  {r['to'][:38]:<38} -> {r['from']}")
-    skipped = len(plan["renames"]) - len(back)
-    print(f"\n{count(len(back), 'name')} to put back"
-          + (f", {skipped} left alone (renamed again since apply)." if skipped else "."))
+    back, skipped = [], []
+    for r in plan["renames"]:
+        now = live[r["id"]]["name"] if r["id"] in live else None
+        if now == r["to"]:
+            back.append(r)
+            print(f"  {r['to'][:38]:<38} -> {r['from']}")
+        else:
+            skipped.append("no longer in the vault" if now is None
+                           else "already under the old name" if now == r["from"]
+                           else "renamed again since apply")
+    print(f"\n{count(len(back), 'name')} to put back{left_alone(skipped)}")
     if not back or not confirm.proceed(args, f"Put {count(len(back), 'name')} back?"):
         return
 

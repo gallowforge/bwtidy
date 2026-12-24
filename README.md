@@ -263,19 +263,19 @@ The tests run the real command line in subprocesses against a stand-in `bw` ([`t
 | Suite | Tests | What it covers | Command |
 | --- | --- | --- | --- |
 | `tests/test_reports.py` | 20 | Each check of `audit`, `dupes` and `dead` on the sample vault, and the config file | `python3 -m unittest discover -s tests -p test_reports.py` |
-| `tests/test_changes.py` | 30 | Plan, dry run, apply and undo for `folders`, `rename`, `merge`, `final`, `restore` and `clean` | `python3 -m unittest discover -s tests -p test_changes.py` |
+| `tests/test_changes.py` | 33 | Plan, dry run, apply and undo for `folders`, `rename`, `merge`, `final`, `restore` and `clean` | `python3 -m unittest discover -s tests -p test_changes.py` |
 | `tests/test_safety.py` | 42 | Session key and item data never on a command line, in output or in a plan; file modes and links; refusals for a locked vault, no session, a changed or deleted item, an edited plan, no terminal; the model's limits; no network use; organisation items | `python3 -m unittest discover -s tests -p test_safety.py` |
 | `tests/test_exports.py` | 15 | Individual and organisation exports with every item type; clear messages for encrypted, `.csv` and `.zip` files | `python3 -m unittest discover -s tests -p test_exports.py` |
 | `tests/test_cli.py` | 13 | The one entry point, the 1.0 names, backups written by 1.0, and `--demo` | `python3 -m unittest discover -s tests -p test_cli.py` |
 | `tests/test_units.py` | 24 | Domain and URL handling, matching, naming rules and private file writing | `python3 -m unittest discover -s tests -p test_units.py` |
 | `tests/test_decisions.py` | 64 | The exact result of every rule: what is weak, stale, dead or a duplicate, which entry survives a merge, what a name becomes | `python3 -m unittest discover -s tests -p test_decisions.py` |
-| `tests/test_details.py` | 35 | Boundaries, the wording of refusals, and long lists | `python3 -m unittest discover -s tests -p test_details.py` |
+| `tests/test_details.py` | 38 | Boundaries, the wording of refusals, and long lists | `python3 -m unittest discover -s tests -p test_details.py` |
 | `tests/test_plans.py` | 14 | Every field of every plan file, what the model is asked, and the DNS steps with an invented resolver | `python3 -m unittest discover -s tests -p test_plans.py` |
 | `tests/test_files.py` | 32 | Plans, backups and `clean` on disk: permissions, names, refusals, and the question before a change | `python3 -m unittest discover -s tests -p test_files.py` |
 | `tests/test_client.py` | 7 | How `bw` is called, and what is shown when it fails | `python3 -m unittest discover -s tests -p test_client.py` |
-| `tests/test_transcript.py` | 4 | One pass through every command, compared word for word | `python3 -m unittest discover -s tests -p test_transcript.py` |
+| `tests/test_transcript.py` | 5 | One pass through every command, compared word for word | `python3 -m unittest discover -s tests -p test_transcript.py` |
 
-One command runs all 300 tests, byte-compiles every file and runs the linter, which is everything CI runs:
+One command runs all 307 tests, byte-compiles every file and runs the linter, which is everything CI runs:
 
 ```console
 $ make verify

@@ -16,7 +16,7 @@ import json
 import sys
 
 from . import config, confirm, model, store, urls, vault
-from .text import count
+from .text import count, left_alone
 
 BATCH = 35
 PLAN = "plan.json"
@@ -163,7 +163,7 @@ def cmd_plan(args):
     counts = {}
     for m in moves:
         counts[m["to"]] = counts.get(m["to"], 0) + 1
-    print(f"\n{len(moves)} of {len(items)} items would move:")
+    print(f"\n{len(moves)} of {count(len(items), 'item')} would move:")
     for k in sorted(counts, key=lambda x: -counts[x]):
         print(f"  {counts[k]:>4}  {k}")
     print(f"\nNothing was changed. Read {PLAN}, then: bwtidy folders apply --dry-run")
@@ -200,7 +200,7 @@ def cmd_apply(args):
             done += 1
         vault.sync()
     except vault.BwError as e:
-        sys.exit(f"{e}\nStopped after {done} of {len(moves)} moves. "
+        sys.exit(f"{e}\nStopped after {done} of {count(len(moves), 'move')}. "
                  f"Undo with: bwtidy restore {backup}")
     print(f"Moved {count(done, 'item')}. Now run: bwtidy folders verify")
 
@@ -212,16 +212,20 @@ def cmd_revert(args):
     live, existing = {it["id"]: it for it in vault.items()}, vault.folders()
     by_name = {name: fid for fid, name in existing.items()}
 
-    back, skipped = [], 0
+    back, skipped = [], []
     for m in plan["moves"]:
         item = live.get(m["id"])
-        if not item or item.get("folderId") != by_name.get(m["to"]):
-            skipped += 1            # gone, or moved again since apply
+        if not item:
+            skipped.append("no longer in the vault")
+            continue
+        if m["to"] not in by_name or item.get("folderId") != by_name[m["to"]]:
+            now = existing.get(item.get("folderId"), "(none)")
+            skipped.append("already in the old folder" if now == m["from"]
+                           else "moved again since apply")
             continue
         back.append(m)
         print(f"  {m['name'][:38]:<38}  {m['to']} -> {m['from']}")
-    print(f"\n{count(len(back), 'item')} to move back"
-          + (f", {skipped} left alone (moved again since apply)." if skipped else "."))
+    print(f"\n{count(len(back), 'item')} to move back{left_alone(skipped)}")
     if not back or not confirm.proceed(args, f"Move {count(len(back), 'item')} back?"):
         return
 
@@ -257,5 +261,6 @@ def cmd_verify(args):
     if changed:
         print(f"FAIL: altered credentials in {count(len(changed), 'item')}")
     if not missing and not changed:
-        print(f"PASS: all {len(before)} items present, every credential byte-identical.")
+        print(f"PASS: {'all ' if len(before) != 1 else ''}{count(len(before), 'item')} present, "
+              "every credential byte-identical.")
     return 1 if (missing or changed) else 0

@@ -17,7 +17,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 from . import config, store, urls, vault
-from .text import parse_date
+from .text import count, parse_date
 
 STALE_YEARS = 3
 OUT = "cleanup.md"
@@ -115,7 +115,7 @@ def checklist(items, folders, tier, reasons, now):
     for i, t in tier.items():
         grouped[t].append(i)
     lines = ["# Vault cleanup checklist", "",
-             f"{len(items)} items scanned, {len(tier)} flagged. "
+             f"{count(len(items), 'item')} scanned, {len(tier)} flagged. "
              f"Generated {now:%Y-%m-%d %H:%M} UTC.", "",
              "Nothing has been deleted. Work from the top: tier A is the most certain.", ""]
     for t in "ABCDE":
@@ -131,8 +131,8 @@ def checklist(items, folders, tier, reasons, now):
             lines.append(f"      `{where}`, {folder}")
         lines.append("")
     lines += ["## Not flagged", "",
-              f"{len(items) - len(tier)} entries showed no evidence of being dead. "
-              "That does not mean you want them, only that no tool can tell.", ""]
+              f"{count(len(items) - len(tier), 'entry', 'entries')} showed no evidence of "
+              "being dead. That does not mean you want them, only that no tool can tell.", ""]
     return "\n".join(lines), grouped
 
 
@@ -147,14 +147,14 @@ def run(args):
     if args.dns:
         hosts = {urls.host(it) for it in items} - {""}
         hosts = {h for h in hosts if not urls.is_local(h)}
-        print(f"Resolving {len(hosts)} domains through your DNS resolver ...")
+        print(f"Resolving {count(len(hosts), 'domain')} through your DNS resolver ...")
         alive = resolves(hosts)
 
     tier, reasons = evidence(items, cfg, now, alive)
     text, grouped = checklist(items, folders, tier, reasons, now)
     store.write_private(OUT, text)
 
-    print(f"{len(items)} items, {len(tier)} flagged, written to {OUT}\n")
+    print(f"{count(len(items), 'item')}, {len(tier)} flagged, written to {OUT}\n")
     for t in "ABCDE":
         if grouped.get(t):
             print(f"  {t}  {len(grouped[t]):>3}  {NAMES[t]}")
