@@ -38,6 +38,7 @@ mutation: $(MUTATION_ENV)/ready
 	$(MUTATION_SANDBOX) $(MUTATION_ENV)/bin/python tests/mutation_report.py --min-score $(MUTATION_MIN)
 
 $(MUTATION_ENV)/ready:
+	@scripts/mutation-sandbox.sh true  # refuses here, before anything is installed
 	"$$($(PYTHON) -c 'import os, sys; print(os.path.realpath(sys.executable))')" -m venv $(MUTATION_ENV)
 	$(MUTATION_ENV)/bin/python -m pip install --quiet mutmut==3.10.0 pytest==9.2.0
 	touch $@
